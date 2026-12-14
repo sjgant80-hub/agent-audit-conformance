@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Audit Trail: conformance and re-prover</title>
+<meta name="description" content="Checks your AI agent's audit log against the IETF agent-audit-trail draft, then re-runs the recorded decisions to prove the log is true, not just unedited. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+details.honest .in h3{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:22px 0 8px}
+details.honest .in ol,details.honest .in ul{margin:0 0 10px;padding-left:20px}details.honest .in li{margin:0 0 6px}
+details.honest .in table,.mtab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+details.honest .in th,details.honest .in td,.mtab th,.mtab td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line2);padding:8px 8px 8px 0}
+details.honest .in th,.mtab th{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.steps{counter-reset:s;list-style:none;margin:30px 0 0;padding:0;max-width:760px}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 54px;border-bottom:1px solid var(--line2);color:var(--soft);font-size:15px;line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);font:600 14px/32px var(--mono);text-align:center}
+.steps li b{color:var(--ink)}
+.diagram{display:block;width:100%;max-width:960px;height:auto;margin:30px auto 0}
+.glass .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;min-height:24px;overflow-x:auto}
+.glass .row{flex-wrap:wrap;gap:10px}
+.glass select,.glass textarea,.calc input{background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:500 12.5px/1.4 var(--mono)}
+.glass textarea{width:100%}
+.glass label.lab{display:block;margin:12px 0 4px;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.glass label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--soft);font-size:13px}
+.tick{color:var(--cyan)}.cross{color:var(--red)}.warnc{color:var(--gold)}
+.verdict{display:inline-block;font:700 13px/1 var(--mono);letter-spacing:.1em;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}
+.verdict.ok{color:var(--cyan);border-color:var(--cyan)}.verdict.no{color:var(--red);border-color:var(--red)}.verdict.mid{color:var(--gold);border-color:var(--gold)}
+.calc{display:grid;grid-template-columns:2fr 1fr;gap:6px 10px;font-size:13px;align-items:center;margin:8px 0 12px}
+.calc input{width:100%}
+.muted{color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.jump a{color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line)}.jump a:hover{color:var(--cyan);border-color:var(--cyan)}
+.sector{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:34px}
+.srow details.bar{margin-top:8px}.srow details.bar summary{cursor:pointer;color:var(--muted);font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}.srow details.bar span{display:block;margin-top:6px;color:var(--soft);font-size:13px;line-height:1.5}
+details.honest .in{overflow-x:auto}
+.btn{max-width:100%;white-space:normal;text-align:center}
+@media(max-width:720px){.hero{padding-bottom:110px}.jump{gap:8px 14px;font-size:11px}.calc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed. Point at a face to read its claim."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Agent Audit Trail</p>
+    <h1>A log nobody edited can still be wrong. <em>Run it again.</em></h1>
+    <p class="sub">The industry is agreeing a standard for tamper-evident logs of AI agents. This checks your log against that standard, then re-runs the recorded decisions to see whether the log is true.</p>
+    <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Check a log now</a></div>
+    <nav class="jump" aria-label="Sections of this page"><a href="#what">What it is</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#whitepaper">White paper</a><a href="#brochure">Brochure</a><a href="#walk">Buyer walk-through</a><a href="#draft">The draft</a></nav>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now · the gold faces are its claims</p>
+</header>
+
+<main id="main">
+<section class="pad" id="what">
+  <div class="wrap">
+    <p class="kline reveal">What it is</p>
+    <h2 class="claim reveal">A hash chain shows a log was not edited. <b>It cannot show the log is true.</b></h2>
+    <p class="lede reveal">An agent pays a supplier. Its log says a policy approved it. Someone with access rewrites the log, rebuilds the chain and signs it again. Everything checks. The log is false.</p>
+    <p class="lede reveal">This reads the log against the draft standard, then does what a chain cannot: runs the recorded decision again, on the recorded policy and inputs. A different answer means the log is not true.</p>
+    <p class="lede reveal"><b>In plain words:</b> a spell-checker for agent logs that also does the sums again. It runs in your browser.</p>
+    <div class="acts" style="margin-top:44px">
+      <div class="act reveal"><span class="num">CHECK</span><h3>Is it the standard?</h3><p>Fields, canonical form, the hash chain, signatures, batches, the closing record.</p></div>
+      <div class="act reveal"><span class="num">RE-RUN</span><h3>Is it true?</h3><p>Each decision is run again. Each payment is matched to the decision that approved it.</p></div>
+      <div class="act reveal"><span class="num">SAY</span><h3>What a pass is worth.</h3><p>One verdict with its reason, and the one rewrite that still gets through.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">One sealed run on made-up logs. <b>Every number can be made again.</b></h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. <span class="tag gd">sealing now</span></div></div></div>
+    <p class="lede reveal">Everything in the run is invented. It is seeded and signed with a published demo key, so anyone can make it again.</p>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack"><div class="srow gold"><div class="d">A1</div><div class="nm"><b>It emits conformant logs, and re-runs them true</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: every one of the made-up agent runs, written by the recorder, checks clean against the draft with nothing to say (no failure and no warning), ends in a close record that is signed, re-runs to TRUE, and written again from the same seed is byte for byte the same; and the runs hold all three decisions (approve, reject, escalate) at least 5 times each, so the run is not one easy case</span></details></div></div><div class="srow gold"><div class="d">A2</div><div class="nm"><b>A hash chain and a signature catch edits</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: every edit, deletion, insertion, reorder, edit of the close record and damaged signature, made without the recorder&#39;s key, is caught as TAMPERED, and by the check named for it in advance (the chain check for the first four, the signature check for the last two), every time</span></details></div></div><div class="srow gold"><div class="d">A3</div><div class="nm"><b>The format rules catch a log that is not the format</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: a log changed by someone who holds the key (so its chain and every signature are good again) and that then breaks a rule of the draft (a timestamp moved back, the principal removed, the authority behind an L2 record blanked, a refusal written after the fact, a record id used twice) is caught as NONCONFORMANT, by the check named for it in advance, every time</span></details></div></div><div class="srow gold"><div class="d">A4</div><div class="nm"><b>Re-running catches what the chain cannot</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: a log changed by someone who holds the key, whose rules all still hold and whose chain and every signature are good (so the conformance check alone accepts it), but which says a decision, a payment or an evidence trail that the recorded policy and the recorded inputs do not give (a different decision written in, a part of it rewritten, a bigger payment than the one approved, a decision on evidence the log never held), is accepted by the conformance check alone every time, and caught by re-running as NOT-TRUE, by the finding named for it in advance, every time</span></details></div></div><div class="srow gold"><div class="d">A5</div><div class="nm"><b>The honest limit: a coordinated rewrite is caught only by an anchor or a pin</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: a log rewritten end to end by someone who holds the key (the evidence, the decision, the chain, the signatures, all agreeing) is NOT caught by checking and re-running alone, and that is reported as measured; it is caught every time once the chain head was anchored outside the writer&#39;s reach, and a swap to a laxer policy is caught every time once the policies that may be used are pinned</span></details></div></div><div class="srow gold"><div class="d">A6</div><div class="nm"><b>A cut tail is never called complete</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: a log with its close and its last record cut off is never reported as closed or complete (it is reported as inconclusive), every time, and is caught as TAMPERED every time once the chain head was anchored</span></details></div></div><div class="srow gold"><div class="d">A7</div><div class="nm"><b>A model decision is called reproducible only on a closed closure</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: a decision that claims to be reproducible (draft section 13) is refused as NOT-TRUE, naming the missing piece, whichever one of the six pieces of its closure (weights, tokenizer, chat template, engine build, decoding configuration, environment) is missing, every time; with the closure whole and a runner supplied, the decision is re-run and matches every time; with the output altered it is refused every time; a decision that does not say how it can be re-run is held as UNPROVEN every time</span></details></div></div><div class="srow gold"><div class="d">D1</div><div class="nm"><b>The draft&#39;s own worked example is a usable test vector</b><span class="tag gd">sealing now</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the run has not been made</span><span>The bar: a log made from the shapes of the worked example in the draft&#39;s Appendix A (a session_id that is not a UUID, hash values cut short with an ellipsis) passes the conformance check, so that the draft&#39;s example can serve as a test vector for a verifier</span></details></div></div></div>
+    <details class="honest reveal" id="d1why"><summary>Why D1 is red, and what it means for the draft</summary><div class="in">
+      <p><b>D1 asked whether the draft's own worked example could serve as a test vector.</b> It cannot. In the draft's Appendix A the session identifier is not a UUID although the format requires one, and the hash values are cut short with an ellipsis, so no verifier can recompute them. The red stays.</p>
+      <p><b>This is a finding about the draft, not about this tool.</b> The draft is at revision 12 and is still changing. A worked example with full values would let every implementation test against the same bytes. <a href="#draft">The other places the draft is silent are listed here.</a></p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="start">
+  <div class="wrap">
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Six steps in this tab. <b>Nothing to install.</b></h2>
+    <ol class="steps reveal">
+      <li><b>Press "Check the sample log".</b> A signed log of a made-up bank payment. Your browser checks every signature and rule.</li>
+      <li><b>Read the verdict.</b> TRUE means conformant, and every decision ran again to the result in the log.</li>
+      <li><b>Go to "Break it".</b> Pick a falsification and see what each check says.</li>
+      <li><b>Pick the coordinated rewrite</b> and tick "anchored". It is the one rewrite that gets through, and what catches it.</li>
+      <li><b>Paste your own log</b>, one JSON record a line. Add the tape of inputs to re-run decisions.</li>
+      <li><b>Open "Your numbers"</b> in the brochure and put in your own hours.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Check a log.</span></h2>
+    <p class="sub2 reveal">This runs the same code the sealed run used. Nothing leaves your device.</p>
+    <div class="glass reveal" style="text-align:left"><h3>1 · Check the sample log</h3>
+      <p class="muted">Seven records: start, sanctions check, decision, payment, close. Signatures are checked by your browser.</p>
+      <div class="row"><button id="verifySample" class="btn primary" type="button">Check the sample log</button></div>
+      <div class="out" id="sampleOut" aria-live="polite">Press the button.</div>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>2 · Break it</h3>
+      <p class="muted">A fresh unsigned log is falsified the way you choose, then checked.</p>
+      <label class="lab" for="forgeSeed">The honest log</label>
+      <select id="forgeSeed"></select>
+      <label class="lab" for="forgery">The falsification</label>
+      <select id="forgery"></select>
+      <div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="anchorOn"> I anchored the chain head outside the writer's reach</label><label class="chk"><input type="checkbox" id="pinOn"> I pinned the policies that may be used</label></div>
+      <div class="row" style="margin-top:12px"><button id="breakIt" class="btn primary" type="button">Falsify it and check</button></div>
+      <div class="out" id="breakOut" aria-live="polite">Pick a falsification and press the button.</div>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>3 · Check your own log</h3>
+      <label class="lab" for="ownLog">The log: one JSON record per line (JSONL)</label>
+      <textarea id="ownLog" rows="6" spellcheck="false" aria-label="The log, one JSON record per line"></textarea>
+      <label class="lab" for="ownTape">The tape: what the hashes stand for (optional, needed to re-run decisions)</label>
+      <textarea id="ownTape" rows="3" spellcheck="false" aria-label="The tape, JSON"></textarea>
+      <label class="lab" for="ownKeys">Public keys by signer_kid (optional, JSON of JWKs; needed to check signatures)</label>
+      <textarea id="ownKeys" rows="2" spellcheck="false" aria-label="Public keys as JWKs, JSON"></textarea>
+      <label class="lab" for="ownHead">The chain head you anchored outside the log (optional, 64 hex characters)</label>
+      <input id="ownHead" type="text" spellcheck="false" aria-label="The anchored chain head" style="width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:500 12.5px/1.4 var(--mono)">
+      <label class="lab" for="ownTools">Tools that move money or change state (optional, comma separated; marks the log high-risk, draft section 4.3)</label>
+      <input id="ownTools" type="text" spellcheck="false" placeholder="e.g. payment_transfer" aria-label="Tools that move money or change state" style="width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:500 12.5px/1.4 var(--mono)">
+      <p class="muted">The sample, to try on the command line: <a href="data/sample.jsonl">the log</a>, <a href="data/sample.tape.json">the tape</a>, <a href="data/sample.keys.json">the public key</a>.</p>
+      <div class="row" style="margin-top:12px"><button id="loadSample" class="btn ghost" type="button">Load the sample</button><button id="checkOwn" class="btn primary" type="button">Check and re-run</button></div>
+      <div class="out" id="ownOut" aria-live="polite">Paste a log, or load the sample, and press the button.</div>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>4 · Judge the run again</h3>
+      <div class="row"><button id="rejudge" class="btn ghost" type="button">Rule on every claim again</button></div>
+      <p class="out" id="rejudgeOut" aria-live="polite">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
+    </div>
+    <details class="honest reveal"><summary>What this does, and does not, claim</summary><div class="in">
+      <p><b>Made-up logs only.</b> Every agent, bank, payee and amount is invented. No real log was used. A run on a real organisation's log has not been made.</p>
+      <p><b>TRUE means true to the recorded inputs.</b> Re-running shows the decision follows from the recorded policy and the recorded evidence. It cannot show a tool really returned what the log says. For that you need the tool's own signed reply, or the chain head anchored where the writer cannot reach it.</p>
+      <p><b>A coordinated rewrite gets through unless something outside the log holds a copy.</b> Rewrite the evidence, the decision, the chain and the signatures together and the log is consistent from end to end. Claim A5 measures this. An anchored head, or a pinned list of policies, catches it.</p>
+      <p><b>The check is not a compliance assessment.</b> The mapping says what a log can evidence for Article 12 of the EU AI Act, SOC 2 and ISO/IEC 42001. The draft says the same of its own mapping.</p>
+      <p><b>ML-DSA-65 signatures are passed on, not checked.</b> Browsers cannot check them yet. The page says "not checked" for them and never "pass".</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Chain it. Check it. <b>Run it again.</b></h2>
+    <p class="lede reveal">A real run, from the sample log. Each record carries the hash of the one before. The decision points at a policy and a sealed input, and is run again.</p>
+    <svg class="diagram" viewBox="0 0 960 400" role="img" aria-labelledby="dgT dgD" xmlns="http://www.w3.org/2000/svg">
+<title id="dgT">One real run, from the sample log: a chain of 7 records and the re-run of its decision</title>
+<desc id="dgD">7 boxes in a row, one per record. Each carries the first eight characters of the previous record's hash. The decision record points down to a tape holding the policy and the sealed input. A re-run box shows the policy gives approve under rule default, which is what the log says. The payment record names the decision that authorised it, and its parameters match the approved request.</desc>
+<style>.dgb{fill:#06121b;stroke:var(--line,#1c3a4d);stroke-width:1.2}.dgh{stroke:var(--cyan,#5ee6ff)}.dgt{fill:var(--ink,#e8f4fa);font:600 11px var(--mono,monospace)}.dgs{fill:var(--soft,#a9c2cf);font:500 10px var(--mono,monospace)}.dgk{fill:var(--cyan,#5ee6ff);font:600 10px var(--mono,monospace)}.dga{stroke:var(--cyan,#5ee6ff);stroke-width:1.4;fill:none}.dgg{fill:var(--gold,#ffcf5a);font:600 11px var(--mono,monospace)}</style>
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--cyan,#5ee6ff)"/></marker></defs>
+<text class="dgk" x="10" y="14">THE CHAIN · each record carries the hash of the one before</text>
+<rect class="dgb" x="10" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="19" y="58">0</text><text class="dgt" x="19" y="78">session start</text><text class="dgs" x="19" y="94">active</text>
+<text class="dgs" x="19" y="114">prev null</text><text class="dgs" x="19" y="128">hash 5d97055d</text>
+<rect class="dgb" x="145" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="154" y="58">1</text><text class="dgt" x="154" y="78">tool call</text><text class="dgs" x="154" y="94">sanctions_check</text>
+<text class="dgs" x="154" y="114">prev 5d97055d</text><text class="dgs" x="154" y="128">hash 09a0b813</text>
+<path class="dga" d="M129 106 L144 106" marker-end="url(#ah)"/>
+<rect class="dgb" x="280" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="289" y="58">2</text><text class="dgt" x="289" y="78">tool reply</text><text class="dgs" x="289" y="94">sanctions_check</text>
+<text class="dgs" x="289" y="114">prev 09a0b813</text><text class="dgs" x="289" y="128">hash 5760afd3</text>
+<path class="dga" d="M264 106 L279 106" marker-end="url(#ah)"/>
+<rect class="dgb dgh" x="415" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="424" y="58">3</text><text class="dgt" x="424" y="78">decision</text><text class="dgs" x="424" y="94">approve · success</text>
+<text class="dgs" x="424" y="114">prev 5760afd3</text><text class="dgs" x="424" y="128">hash e3d9fa28</text>
+<path class="dga" d="M399 106 L414 106" marker-end="url(#ah)"/>
+<rect class="dgb" x="550" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="559" y="58">4</text><text class="dgt" x="559" y="78">tool call</text><text class="dgs" x="559" y="94">payment_transfer</text>
+<text class="dgs" x="559" y="114">prev e3d9fa28</text><text class="dgs" x="559" y="128">hash 51d903e8</text>
+<path class="dga" d="M534 106 L549 106" marker-end="url(#ah)"/>
+<rect class="dgb" x="685" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="694" y="58">5</text><text class="dgt" x="694" y="78">tool reply</text><text class="dgs" x="694" y="94">payment_transfer</text>
+<text class="dgs" x="694" y="114">prev 51d903e8</text><text class="dgs" x="694" y="128">hash bda0755a</text>
+<path class="dga" d="M669 106 L684 106" marker-end="url(#ah)"/>
+<rect class="dgb" x="820" y="40" width="118" height="96" rx="8"/>
+<text class="dgk" x="829" y="58">6</text><text class="dgt" x="829" y="78">session end</text><text class="dgs" x="829" y="94">closed</text>
+<text class="dgs" x="829" y="114">prev bda0755a</text><text class="dgs" x="829" y="128">hash 34b50850</text>
+<path class="dga" d="M804 106 L819 106" marker-end="url(#ah)"/>
+<path class="dga" d="M474 136 L474 188" marker-end="url(#ah)"/>
+<rect class="dgb" x="295" y="190" width="358" height="86" rx="8"/><text class="dgk" x="305" y="208">THE TAPE · what the hashes stand for</text>
+<text class="dgs" x="305" y="228">policy fa6f2754 · payment-policy v1.0.0</text><text class="dgs" x="305" y="244">sealed input d9cff5e6 · GBP 300000 minor units</text><text class="dgs" x="305" y="260">evidence 5cc6c0fd · sanctions: clear</text>
+<path class="dga" d="M474 276 L474 298" marker-end="url(#ah)"/>
+<rect class="dgb dgh" x="295" y="300" width="358" height="62" rx="8"/><text class="dgk" x="305" y="318">THE RE-RUN · the verifier runs the policy again</text>
+<text class="dgt" x="305" y="338">policy(input) = approve under rule default</text><text class="dgg" x="305" y="354">log says approve · digest matches</text>
+<path class="dga" d="M609 40 L609 26 L474 26 L474 38" marker-end="url(#ah)"/>
+<text class="dgg" x="484" y="20">payment names decision 3 · its parameters are the approved request</text>
+<text class="dgs" x="10" y="392">Hashes are the first eight characters of SHA-256 over each record's canonical form. This figure is drawn from data/sample.json.</text>
+</svg>
+    <details class="honest reveal"><summary>What the sealed run did to a log, layer by layer: tried, caught, and by which finding</summary><div class="in" id="matrix"><span class="tag gd">sealing now</span></div></details>
+    <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
+      <ol>
+        <li><b>Write.</b> A recorder, which should be a different program from the agent, writes one record per action. Each record carries the hash of the record before it, computed over its canonical form (RFC 8785) so any implementation gets the same bytes.</li>
+        <li><b>Sign.</b> The recorder signs each record with its own key. The key id is the RFC 7638 thumbprint of the public key.</li>
+        <li><b>Close.</b> The last record carries a hash over all the earlier ones and a count, and is itself signed.</li>
+        <li><b>Check.</b> A verifier walks the log. A changed, missing, added or moved record breaks a hash. A changed signed record fails its signature.</li>
+        <li><b>Re-run.</b> A decision record names its policy by digest and its sealed input by digest. The verifier fetches both from the tape, checks they hash to those digests, runs the policy, and compares the result byte for byte.</li>
+        <li><b>Follow the money.</b> A payment names the decision that authorised it. The verifier checks that decision re-runs to approve, and that the payment is the one approved.</li>
+        <li><b>Say.</b> One verdict. Tampered outranks not the format, which outranks not true, which outranks out of profile, which outranks unproven.</li>
+      </ol>
+    </div></details>
+    <details class="honest reveal"><summary>Words used on this page</summary><div class="in">
+      <table><tr><th>Word</th><th>Means</th></tr>
+        <tr><td>Hash chain</td><td>Each record holds the fingerprint of the one before. Change any record and every fingerprint after it stops matching.</td></tr>
+        <tr><td>Canonical form</td><td>One agreed way to write JSON as bytes (RFC 8785), so two programs hash the same record to the same value.</td></tr>
+        <tr><td>Tape</td><td>A store of what the hashes in the log stand for, keyed by the hash. The log holds only fingerprints; the tape holds the inputs.</td></tr>
+        <tr><td>Anchor</td><td>A copy of the chain head kept where the log's writer cannot change it: a timestamp authority, write-once storage, a transparency log.</td></tr>
+        <tr><td>Pinned policy</td><td>A list of policy digests your compliance team approved. A decision under any other policy is refused.</td></tr>
+        <tr><td>Closure</td><td>Everything a model's output depends on: weights, tokenizer, prompt template, engine build, settings, environment. The draft says a decision is reproducible only if all are recorded.</td></tr>
+        <tr><td>Insider</td><td>Someone who can write to the log store and holds the recorder's key.</td></tr>
+      </table>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="blueprint">
+  <div class="wrap">
+    <p class="kline reveal">Blueprint</p>
+    <h2 class="claim reveal">One kernel. <b>Every line of it attacked by a mutation gate.</b></h2>
+    <div class="wins" id="gates"><div class="win reveal"><div class="n">568 / 568</div><div class="lab">planted bugs caught across 6 gated files, none excused</div><a class="src" href="data/gates.json">receipt: the gate record ↗</a></div></div>
+    <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
+      <h3>The kernel: src/aat.mjs</h3>
+      <table><tr><th>Organ</th><th>What it does</th><th>Draft</th></tr>
+        <tr><td>Canonicaliser</td><td>RFC 8785 JSON canonical form: sorted keys by UTF-16 code unit, ES number text, strict strings. Refuses lone surrogates, NaN, Infinity.</td><td>6.1</td></tr>
+        <tr><td>Chain</td><td>SHA-256 of the canonical record without its batch. Genesis has null parent and null hash.</td><td>6.1, 6.3, 8.2</td></tr>
+        <tr><td>Merkle</td><td>RFC 6962 leaf and node prefixes, odd node promoted, audit paths and roots, checked against RFC 6962's own definition for every size to 70.</td><td>6.4</td></tr>
+        <tr><td>Signature jobs</td><td>Builds the bytes a signature covers and the RFC 7638 key id. The browser or Node runs the key. Kept out of the kernel so it needs no crypto library.</td><td>6.2</td></tr>
+        <tr><td>Recorder</td><td>Emits a conformant run: genesis, chained records, signed, closed with the session hash.</td><td>3, 8</td></tr>
+        <tr><td>Checker</td><td>Schema, enumerations, principal and authority, record phase, independence, trust assignment, sequence, heartbeat, anchored head, batches, close, completeness statements, numeric profile.</td><td>3 to 8</td></tr>
+        <tr><td>Policy engine</td><td>A decision as data: first matching rule wins, a missing fact never approves.</td><td>13 (this tool's own decider)</td></tr>
+        <tr><td>Re-prover</td><td>Runs recorded decisions again on sealed inputs, checks evidence is in the log, checks closure for model decisions, checks the payment matches the approval.</td><td>13</td></tr>
+        <tr><td>Verdict</td><td>One verdict from both, with a fixed order.</td><td>6.3, 13</td></tr>
+        <tr><td>Mapping</td><td>For Article 12, SOC 2 and ISO/IEC 42001: evidenced, partial, not evidenced, or not assessable from a log.</td><td>11, App. B</td></tr>
+      </table>
+      <h3>Around the kernel</h3>
+      <p><b>src/scenario.mjs</b> makes the made-up runs and every falsification. <b>src/run.mjs</b> assembles the sealed run. <b>src/claims.mjs</b> holds the pre-registered bars. <b>src/cost.mjs</b> is the calculator with none of its own numbers.</p>
+      <h3>Not mutation-gated, and said so</h3>
+      <p>The vendored SHA-256 and the house kit are pinned byte for byte and gated where they are made. <b>lib/node-crypto.mjs</b> is a thin adapter that runs keys in Node; the tests check it against the RFC 8037 signature. The page's own script is tested for dead buttons, not mutated.</p>
+      <h3>What the mutation gate does and does not show</h3>
+      <p>It changes one operator at a time in the kernel and runs the tests. A change the tests miss would mean a line is unguarded. It shows the tests notice when the code changes. It does not show the tests ask the right questions: that is what the RFC vectors, the independent Merkle definition and the sealed run are for.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="adoption">
+  <div class="wrap">
+    <p class="kline reveal">Adoption</p>
+    <h2 class="claim reveal">What it does for <b>your organisation</b>, and how you roll it out.</h2>
+    <div class="sector">
+      <div class="act reveal"><span class="num">BANK</span><h3>Credit and payments.</h3><p>Scoring credit or releasing payments is a high-risk use under Annex III. A supervisor may ask whether the log is true.</p></div>
+      <div class="act reveal"><span class="num">GOVERNMENT</span><h3>Benefits and casework.</h3><p>Deciding eligibility for benefits is also Annex III. An appeal turns on what the system was given and which rule it applied.</p></div>
+    </div>
+    <details class="honest reveal"><summary>A bank and a government body, in detail, and the roll-out</summary><div class="in">
+      <h3>A bank running a credit or payments agent</h3>
+      <p><b>What the law asks.</b> Article 12(1): high-risk AI systems must technically allow automatic recording of events over the lifetime of the system. Article 12(2): the logging must support identifying risk situations, post-market monitoring (Article 72) and monitoring of operation (Article 26(5)). Article 19(2): a provider that is a financial institution keeps the logs as part of the documentation it already keeps under financial services law. Creditworthiness assessment of natural persons is Annex III point 5(b).</p>
+      <p><b>What the agent does.</b> It calls a sanctions check, decides under a payment policy, and sends the payment. Each step is a record.</p>
+      <p><b>Where this tool sits.</b> After the log is written, in the risk or internal audit function, outside the recorder's security principal. It takes the log, the tape and the list of approved policy digests. It returns a verdict per session and a mapping to the clauses.</p>
+      <p><b>What the bank gets.</b> When a supervisor asks "show me why this payment was released", the answer is a log that checks against the draft, a decision that re-runs to approve under the policy your committee signed, a payment that is the one approved, and a chain head you anchored last night.</p>
+      <h3>A government body running an eligibility agent</h3>
+      <p><b>What the law asks.</b> The same Article 12 duties. Annex III point 5(a) covers systems used by or for public authorities to evaluate eligibility for essential public assistance benefits and services, and to grant, reduce, revoke or reclaim them.</p>
+      <p><b>What changes.</b> The decision can be appealed. A re-runnable decision turns the appeal into a bounded question: was the rule applied to the facts that were recorded? The policy can be published, pinned and reviewed. The facts are the part that needs the tool's own signed reply or an anchor.</p>
+      <p><b>The data protection point.</b> The log holds hashes, not content. The tape holds the content and stays inside your estate. Deleting a person's content from the tape makes their decisions unproven, which is the honest result, and does not break the chain.</p>
+      <h3>Roll-out, in six steps</h3>
+      <ol>
+        <li><b>Pick one agent</b> that moves money or decides a case. Do not start with all of them.</li>
+        <li><b>Put the recorder outside the agent.</b> A gateway or sidecar under a different operating-system principal, with its key where the agent cannot read it. From trust level L2 the draft requires this.</li>
+        <li><b>Turn the decision into data.</b> Write the policy as rules, record its digest in each decision, record the sealed input's digest, and keep the inputs on a tape you control.</li>
+        <li><b>Anchor the head.</b> At a cadence you choose, send the latest chain head to a timestamp authority or write-once storage. This is the step that stops a coordinated rewrite.</li>
+        <li><b>Pin the policies.</b> Compliance keeps the list of approved digests. Anything else is refused.</li>
+        <li><b>Run the check nightly</b> and on any request. Keep verdicts with the log. Put the three numbers (checked clean, re-run true, refused) in front of the risk committee.</li>
+      </ol>
+      <p>The steps are in order, not in weeks. No roll-out has been timed, because none has been done: plan the first one as a pilot on one agent, and measure it.</p>
+      <h3>What you do not need</h3>
+      <p>No change to the agent's model. No cloud service. No new database: the log is JSON lines, the tape is JSON. The checker is one file you can read.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="whitepaper">
+  <div class="wrap">
+    <p class="kline reveal">White paper</p>
+    <h2 class="claim reveal">Why agent logs need a verifier, <b>and what it must prove.</b></h2>
+    <details class="honest reveal"><summary>Read the white paper (about seven minutes)</summary><div class="in">
+      <h3>1 · The problem</h3>
+      <p>Autonomous agents now act: they pay, approve, refuse and delegate. When one acts wrongly, the first question is what it did and why. The second is whether the log answering the first can be believed. Regulators have started to require the first: the EU AI Act asks high-risk systems to record events automatically over their lifetime, with application dates for Annex III systems now fixed at 2 December 2027 by the consolidated text.</p>
+      <h3>2 · The standard in progress</h3>
+      <p>An individual Internet-Draft, <code>draft-sharif-agent-audit-trail</code> (revision 12, 11 December 2026), specifies a record format. Each record carries who acted, on whose authority, what kind of action, the outcome, a trust level, and the hash of the record before it. Records are canonicalised with RFC 8785 and chained with SHA-256. Records may be signed and batched under a Merkle root that is anchored outside the writer's reach. The draft is not endorsed by the IETF and may change; this build follows revision 12.</p>
+      <h3>3 · What a hash chain proves</h3>
+      <p>That a log was not edited, reordered or cut in the middle. It does not prove the first record was honest. It does not stop an attacker who holds the write path and the signing key from writing a different history and chaining it. The draft says as much: a recorder that signs its own records can write a well-formed record of an event that did not occur. A cut tail is invisible to a chain.</p>
+      <h3>4 · What re-execution adds</h3>
+      <p>A decision is a function of a policy and some inputs. If the log carries the digest of each, and a verifier can fetch the content, the verifier can run the function and compare. A forgery that changes the answer without changing the inputs fails. So does a decision that claims evidence the log never held, and a payment that differs from the one approved. The draft's section 13 draws the same line for models: a decision is reproducible only if the weights, tokenizer, template, engine, settings and environment are all pinned. This tool enforces that closure, and refuses a record that claims it without having it.</p>
+      <h3>5 · What re-execution does not add</h3>
+      <p>If an attacker rewrites the evidence, the decision, the chain and the signatures together, the log is consistent and re-runs true. Nothing inside the log can tell. This is measured in claim A5, not assumed. Three things outside the log catch it: an anchored chain head, a pinned list of policies, and a tool's own signed response that the recorder merely relays.</p>
+      <h3>6 · What has been shown, and what has not</h3>
+      <p>On made-up logs: every edit the chain can see was seen; every format break named; every rewrite the chain cannot see was caught by re-running, by name; the coordinated rewrite passed and was caught by the anchor; a cut tail was never called complete. The draft's own worked example fails its own rules (claim D1, red). Not shown: a real organisation's log, a real model re-run, or the draft's final form.</p>
+      <h3>7 · The position</h3>
+      <p>Recording is becoming a commodity. The scarce thing is a verdict an outsider can re-derive. A conformant log is the ticket in. A log that re-runs true, against a policy someone outside the writer approved, with a head anchored outside the writer's reach, is evidence.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="brochure">
+  <div class="wrap">
+    <p class="kline reveal">Brochure</p>
+    <h2 class="claim reveal">What it does for <b>a bank, an insurer, a ministry.</b></h2>
+    <div class="acts" style="margin-top:34px">
+      <div class="act reveal"><span class="num">CEO</span><h3>An answer when asked.</h3><p>When a supervisor asks why an agent acted, you answer with a verdict someone else can re-derive.</p></div>
+      <div class="act reveal"><span class="num">CFO</span><h3>Evidence costs fall.</h3><p>Pulling and rebuilding logs for audit is staff time. Your own hours go in the calculator.</p></div>
+      <div class="act reveal"><span class="num">COO</span><h3>Nightly, not annual.</h3><p>It checks every session, so a wrong log is found in a day, not at the audit.</p></div>
+      <div class="act reveal"><span class="num">CISO</span><h3>The insider case, named.</h3><p>It says what an insider with the key can do, and which control stops it. It holds no secret.</p></div>
+      <div class="act reveal"><span class="num">COMPLIANCE</span><h3>The log mapped to the clause.</h3><p>Article 12, SOC 2, ISO/IEC 42001: each marked evidenced, partial or not assessable, with the reason.</p></div>
+    </div>
+    <details class="honest reveal"><summary>The full brochure: roles, the Act, security, data, deployment, risks, the board case</summary><div class="in">
+      <h3>What it does, in one paragraph</h3>
+      <p>It reads a log written to the IETF agent audit trail draft and returns one verdict: true, not true, tampered, not the format, out of profile, or unproven. It checks the format. It checks the chain, the signatures, the batches and the close. It runs every recorded decision again from the recorded policy and inputs, and checks every payment against its approval. It maps the log to Article 12, SOC 2 and ISO/IEC 42001. It runs in a browser or in Node, from one file.</p>
+      <h3>Benefit by role</h3>
+      <table><tr><th>Role</th><th>What they get</th><th>What they should ask</th></tr>
+        <tr><td>CEO</td><td>One sentence to a regulator: this log is in the standard format, its chain and signatures hold, and every decision re-runs to the recorded result under a policy we approved.</td><td>Who holds the anchor, and could they be the writer?</td></tr>
+        <tr><td>CFO</td><td>A fall in the staff hours spent evidencing agent decisions, on your own numbers. A bounded answer to "was this payment authorised": the decision, the rule, and the amount approved.</td><td>What is the yearly cost to run, from a written quote?</td></tr>
+        <tr><td>COO</td><td>A verdict per session, every night. Sessions that cannot be re-run are listed as unproven, so the gap is a work queue.</td><td>How many of our agents record the inputs a re-run needs?</td></tr>
+        <tr><td>CTO / CISO</td><td>A checker you can read in an hour. No agent changes. A list of what an insider can and cannot do. Signatures verified with the platform's cryptography.</td><td>Is the recorder really a different principal from the agent?</td></tr>
+        <tr><td>Compliance and audit</td><td>A mapping to the clauses with honest statuses, a repeatable test, and a list of where the draft is silent.</td><td>Which clauses does a log never show? (Retention, for one.)</td></tr>
+        <tr><td>Internal audit teams</td><td>Sampling becomes testing the whole population: every session gets a verdict.</td><td>Which sessions came back unproven, and why?</td></tr>
+      </table>
+      <h3>Your numbers: what evidencing a request costs you today</h3>
+      <p class="muted">Nothing here is ours: put in your own figures. Nothing is sent anywhere. No saving has been measured for any real organisation: the hours are yours, and so is the estimate.</p>
+      <div class="calc">
+        <label for="cRequests">Evidence requests you answer per year (audit, supervisor, appeal)</label><input id="cRequests" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cHoursNow">Staff hours to evidence one today</label><input id="cHoursNow" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cHoursWith">Staff hours with a log that checks and re-runs itself (your estimate after a drill)</label><input id="cHoursWith" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cRate">Fully loaded cost of one staff hour</label><input id="cRate" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cAnnual">What you would pay per year to run and support it (from your own quote)</label><input id="cAnnual" type="number" min="0" step="100" inputmode="numeric" placeholder="your figure">
+      </div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button id="cCalc" class="btn primary" type="button">Work it out</button></div>
+      <div class="out" id="cOut" aria-live="polite">Fill in your own figures and press the button.</div>
+      <h3>The EU AI Act: what it asks, read from the consolidated text on 14 December 2026</h3>
+      <table><tr><th>Provision</th><th>What it says</th></tr>
+        <tr><td>Article 12(1)</td><td>High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.</td></tr>
+        <tr><td>Article 12(2)</td><td>Logging capabilities shall enable recording of events relevant to (a) situations that may present a risk or a substantial modification, (b) post-market monitoring under Article 72, (c) monitoring of operation by deployers under Article 26(5).</td></tr>
+        <tr><td>Article 12(3)</td><td>For remote biometric identification systems (Annex III point 1(a)) a minimum: period of each use, the reference database checked, the input data that led to a match, the people who verified results. It does not apply to a payments or benefits agent.</td></tr>
+        <tr><td>Article 19</td><td>Providers keep automatically generated logs for a period appropriate to the intended purpose, at least six months unless other law says otherwise. A provider that is a financial institution keeps them as part of the documentation under financial services law.</td></tr>
+        <tr><td>Article 113 (as amended)</td><td>Chapter III sections 1 to 3, which include Article 12, apply from 2 December 2027 for Annex III systems and 2 August 2028 for Annex I systems. This is from the consolidated text at artificialintelligenceact.eu, an unofficial source. The Official Journal text is the authority.</td></tr>
+      </table>
+      <p>The draft itself says its mapping is informative and "not a compliance assessment". It also puts the six-month minimum under Article 12(1) in one section and under Article 19 in another. Article 19 is the right place. And it calls Article 72 "Reporting"; Article 72 is post-market monitoring, and reporting of serious incidents is Article 73.</p>
+      <p><b>What was and was not checked.</b> The Article, Annex and application-date references above were read from the Act's text. The SOC 2 criteria (CC6.1, CC7.2, CC8.1) and the ISO/IEC 42001 clauses (6.1.2, 8.4, 9.1) are as the draft gives them: ISO's text is paid for, and they have not been checked against the standards themselves. Your compliance team should.</p>
+      <h3>What this does for those duties, and what it does not</h3>
+      <p>It helps show the logs exist, are structured, are intact, and that decisions in them follow their stated policy. It does not decide whether a system is high-risk. It does not show your log retention. It does not assess whether your policy is a good one. Those stay with you.</p>
+      <h3>Security questionnaire, answered straight</h3>
+      <table><tr><th>Question</th><th>Answer</th></tr>
+        <tr><td>Where does our data go?</td><td>Nowhere. The checker runs in your browser or in Node on your machine. The page makes no request with your log.</td></tr>
+        <tr><td>What secrets does it hold?</td><td>None. It verifies with public keys. The sample's demo key is published and signs only made-up data.</td></tr>
+        <tr><td>What cryptography?</td><td>SHA-256. Ed25519 and ES256 signatures are verified by the platform. ML-DSA-65 is reported as not checked. The signing algorithms are elliptic-curve, which a large quantum computer would break; the draft offers ML-DSA-65 for long-lived records, and this tool will carry those records but cannot yet check them in a browser.</td></tr>
+        <tr><td>Dependencies?</td><td>None beyond the platform. SHA-256 is a vendored, pinned file tested against the platform's.</td></tr>
+        <tr><td>What if the checker is wrong?</td><td>It is one file with a mutation gate and the RFC test vectors. A second implementation is the best control, and the formats are open for one.</td></tr>
+        <tr><td>Can an insider fool it?</td><td>An insider with the signing key and the write path can write a consistent false history. An anchored head and a pinned policy list stop that. Without them it passes. Claim A5 is the measurement.</td></tr>
+      </table>
+      <h3>Data protection</h3>
+      <p>The log holds digests, not content, so a deletion request touches the tape, not the chain. A tape entry removed means the decision it supported shows as unproven. The draft's tombstone mechanism for deleting inside a chain is not implemented here: the draft's own text on it leaves the verification rule open.</p>
+      <h3>Deployment and integration</h3>
+      <p>Take the JSONL your recorder already writes. Add the tape: a JSON object from digest to content. Run <code>node scripts/check.mjs log.jsonl --tape tape.json</code> (Node 22, no network), or paste into this page. The source and the tests are at <a href="https://github.com/sjgant80-hub/agent-audit-conformance">github.com/sjgant80-hub/agent-audit-conformance</a>. A gateway or sidecar that writes records in the draft's format needs no other change. The checker emits JSON, so it slots into a nightly job and a dashboard.</p>
+      <h3>Support and ownership</h3>
+      <p>MIT licence, holder Simon Gant. The source, the tests and the gate are public. Supply and support terms come from AI Native Solutions, in writing, before you rely on it.</p>
+      <h3>What you use today, and what this adds</h3>
+      <table><tr><th>You use</th><th>It gives</th><th>This adds</th></tr>
+        <tr><td>An observability platform or SIEM</td><td>Collection, search, alerts</td><td>A verdict that the agent log is in the standard format and its decisions re-run</td></tr>
+        <tr><td>A tamper-evident logging product</td><td>A chain, perhaps signed</td><td>The re-run, the payment-to-approval check, the limit stated</td></tr>
+        <tr><td>Manual sampling by audit</td><td>Judgment on a sample</td><td>A verdict on every session; people look at the unproven ones</td></tr>
+      </table>
+      <h3>Risks, answered straight</h3>
+      <ol>
+        <li><b>The draft may change.</b> It is an individual submission at revision 12, not endorsed by the IETF. The checker names the revision it follows, and the readings it takes are listed under "The draft".</li>
+        <li><b>Your agent may not record what a re-run needs.</b> Most do not today. The tool says so per decision: unproven, with the reason. That is a finding, not a failure of the tool.</li>
+        <li><b>Model decisions are rarely reproducible.</b> The draft says so: a hosted model is reconstructable, not reproducible. This tool will not call one true, and refuses a record that claims it.</li>
+        <li><b>A passing log can still be wrong about the world.</b> The tool only knows what was recorded. The remedy is signed tool responses and anchors.</li>
+        <li><b>No real log has been run through it.</b> All results here are on made-up logs. A trial on a copy of a real one is the next honest step, and it is yours to run.</li>
+      </ol>
+      <h3>The case for the board</h3>
+      <p>Regulators are asking for logs. Logs that cannot be checked are a liability: they are evidence only if believed. The cost of making them checkable is small next to the cost of an incident in which the log cannot be trusted. What the board should ask for: the nightly verdict count, the count that came back unproven, the date of the last anchor, and the list of approved policy digests.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="walk">
+  <div class="wrap">
+    <p class="kline reveal">Buyer walk-through</p>
+    <h2 class="claim reveal">Five buyers opened this page cold. <b>Every gap is written down.</b></h2>
+    <details class="honest reveal"><summary>What each buyer pressed, asked, and what we changed</summary><div class="in" id="walkBody">
+      <p><b>Said plainly.</b> These five buyers were played by the builder, an AI, reading the live page and pressing its buttons as each would. No real buyer has seen it. A first pass by a local model timed out on a machine without a graphics card, so it was not used. Each gap below was real when it was found.</p>
+      <h3>What was pressed, and what came back</h3>
+      <table><tr><th>Pressed</th><th>Came back</th></tr>
+        <tr><td>Check the sample log</td><td>TRUE, seven signatures checked by the browser, one decision re-derived.</td></tr>
+        <tr><td>Break it, every falsification, on each of the three honest logs</td><td>Edits and deletions: TAMPERED. Format breaks: NONCONFORMANT. Rewrites that keep the format: NOT-TRUE. Coordinated rewrite and policy swap: TRUE until "anchored" or "pinned" is ticked.</td></tr>
+        <tr><td>Load the sample, change a word, check</td><td>TAMPERED, naming the broken hash. With an empty box: "Paste a log first".</td></tr>
+        <tr><td>Your numbers, with a blank figure</td><td>A plain message naming the missing figure. With figures: a worked sum.</td></tr>
+        <tr><td>Rule on every claim again</td><td>The same pass and fail marks, D1 red.</td></tr>
+      </table>
+      <h3>The five buyers</h3>
+      <table><tr><th>Buyer</th><th>What they asked</th><th>Gap found</th><th>What changed</th></tr>
+        <tr><td>CEO of a bank</td><td>What do I get, and can I see it?</td><td>No way to reach the source, and no files to try with.</td><td>A link to the source, and the sample log, tape and key to download.</td></tr>
+        <tr><td>CFO of a regional bank</td><td>What does it save, with what evidence?</td><td>The calculator looked like a promise.</td><td>It now says no saving has been measured for any real organisation: the hours are yours.</td></tr>
+        <tr><td>COO of a government department</td><td>How long does a roll-out take, and who does what?</td><td>Steps without a time.</td><td>It now says plainly that none has been timed, and to pilot on one agent.</td></tr>
+        <tr><td>CISO of a bank</td><td>Can I run it offline? What can an insider still do?</td><td>Offline use was implied, not said.</td><td>The command line needs no network, and the page says so. The insider case was already named; kept.</td></tr>
+        <tr><td>Head of compliance, EU bank</td><td>Are the SOC 2 and ISO clauses right?</td><td>They were the draft's, and the page did not say they were unchecked.</td><td>The page now says which references were read from the Act and which are the draft's, unchecked.</td></tr>
+      </table>
+      <h3>Still true, because it cannot be fixed on a page</h3>
+      <p>No real organisation's log has been run through it. No second implementation exists to compare against. The draft may change. A coordinated rewrite is caught only by something outside the log. The ISO and SOC 2 clause references are unchecked against the standards. ML-DSA-65 signatures are not checked in a browser. These are written down here and in the claims, and are the reasons a trial on a copy of a real log is the next step.</p>
+        </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="draft">
+  <div class="wrap">
+    <p class="kline reveal">The draft</p>
+    <h2 class="claim reveal">What this follows, <b>and where the draft is silent.</b></h2>
+    <p class="lede reveal">This follows <code>draft-sharif-agent-audit-trail-12</code> of 11 December 2026, an individual submission, not endorsed by the IETF.</p>
+    <details class="honest reveal"><summary>What conforms, what is a reading, and what is not covered</summary><div class="in">
+      <h3>Implemented from the draft</h3>
+      <p>Mandatory fields and their types (3.1), the optional fields' types (3.2), size limits (3.3), the record phase rules (4.2), high-risk pre-execution (4.3), independent recording from L2 (5.2), the fail-safe trust level for payments (5.3), canonical form and hashing (6.1), signature bytes and key ids (6.2), the verification steps (6.3), Merkle batches (6.4), action detail by type (7), genesis, chain, close, heartbeat cadence and completeness statements (8), JSONL (10.1), the numeric profile, and the decision-reproducibility closure (13).</p>
+      <h3>Readings taken where the draft is silent or unclear</h3>
+      <table><tr><th>Where</th><th>The gap</th><th>The reading</th></tr>
+        <tr><td>6.2 ES256</td><td>"Sign the SHA-256 hash of the canonical bytes" could mean signing the digest as a message, which hashes twice.</td><td>ES256 is ECDSA with SHA-256 over the canonical bytes (one hash). Ed25519 signs the 32-byte digest as the message, as the draft says.</td></tr>
+        <tr><td>8.3 session_hash</td><td>The formula counts prev_hash(1) to prev_hash(N), but a genesis record has no prev_hash.</td><td>The close paragraph says these are the record hashes of records 0 to N-1; that is used.</td></tr>
+        <tr><td>6.1 numbers</td><td>Non-integers "should" be strings, yet risk_score and confidence are typed as numbers in 0 to 1.</td><td>A real number is a warning. An unsafe integer or a negative zero makes the verdict indeterminate.</td></tr>
+        <tr><td>7.1, 7.2 hashes</td><td>The serialisation hashed for parameters_hash and response_hash is not stated.</td><td>The canonical form of the payload (RFC 8785), so a third party can recompute.</td></tr>
+        <tr><td>6.4 Merkle odd node</td><td>"Promote the last node, per RFC 6962": RFC 6962 splits at the largest power of two.</td><td>Promotion is used. It was checked to give RFC 6962's root for every size from 1 to 70.</td></tr>
+        <tr><td>6.4 leaf_index</td><td>It is not part of the leaf hash, so a verifier could be shown a valid path under a wrong index.</td><td>When the whole epoch is in the log the path is checked against the leaf's own index.</td></tr>
+        <tr><td>8.5 set digest</td><td>"Ordered by timestamp, prev_hash" does not say how to break a tie with a null prev_hash, or whether the statement counts itself.</td><td>Null sorts first; in scope are the records before the statement; an empty set hashes to SHA-256 of nothing, as in RFC 6962.</td></tr>
+        <tr><td>3.1 principal</td><td>Required, yet older records without it are "principal not recorded".</td><td>Missing is a failure for a revision-12 log.</td></tr>
+        <tr><td>6.3 heartbeat</td><td>"Materially longer" than the cadence is not defined.</td><td>More than twice the declared cadence.</td></tr>
+        <tr><td>Chain head after a tombstone</td><td>A tombstone breaks the next hash, and no rule says when to accept the break.</td><td>Not implemented; a break is reported as tampering.</td></tr>
+        <tr><td>Header and status</td><td>Expiry is June 14, 2027 in the header and April 2, 2027 in the status text.</td><td>Not used by the checker.</td></tr>
+        <tr><td>Appendix A</td><td>The session id is not a UUID and hashes are cut short with an ellipsis.</td><td>Not usable as a test vector. Claim D1 records this.</td></tr>
+      </table>
+      <h3>Not covered, and why</h3>
+      <p>Tombstones (9.3): the draft does not say how a verifier accepts the break. Platform attestation and RFC 3161 token validation (5.4, 6.4): they need a trust anchor the checker does not hold, so they are carried and reported as not checked. ML-DSA-65 and hybrid verification (6.2): no browser can check them yet; the job is built and handed on. Syslog and CSV export (10.2, 10.3): the draft says JSONL is the source of truth, and JSONL is what this reads. Retention (9): a property of storage, not a log.</p>
+    </div></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Agent Audit Trail: conformance and re-prover</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (imports read the scopes above; export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (imports read the scopes above; export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// vendor/light/sha256.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const SHA256 = (() => {
+// light/sha256.mjs — SHA-256 (FIPS 180-4), pure and synchronous, so a dictionary's id and a vault entry's hash are the
+// same bytes in Node and in a browser tab. Total: anything that is not a Uint8Array is hashed as no bytes.
+//   sha256(bytes) → Uint8Array(32)      hex(bytes) → lowercase hex
+const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+  0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
+  0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f,
+  0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+function sha256(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(0);
+  const l = bytes.length, blocks = Math.floor((l + 8) / 64) + 1, buf = new Uint8Array(blocks * 64);
+  buf.set(bytes); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 8, Math.floor(l / 0x20000000)); dv.setUint32(buf.length - 4, (l * 8) >>> 0);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const w = new Uint32Array(64);
+  for (let o = 0; o < buf.length; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer);
+  for (let i = 0; i < 8; i++) ov.setUint32(i * 4, H[i]);
+  return out;
+}
+const hex = (u8) => Array.from(u8 instanceof Uint8Array ? u8 : [], (b) => b.toString(16).padStart(2, '0')).join('');
+return { sha256, hex };
+})();
+
+// src/aat.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const AAT = (() => {
+// aat.mjs — the kernel. One file, pure, synchronous, no clock and no randomness of its own: the same input is the same output,
+// in Node and in a browser tab. It does three things for a log written to draft-sharif-agent-audit-trail-12 (the draft, below):
+//   1. EMIT     recorder(): an agent run as a hash-chained log in the draft's record format (RFC 8785 JCS, SHA-256, prev_hash).
+//   2. CHECK    checkLog(): is this log conformant: schema (§3, §7), canonicalization (§6.1), chain (§6.3, §8), signatures (§6.2,
+//               by jobs a caller runs), Merkle batches (§6.4), session close (§8.3), recording rules (§4, §5).
+//   3. RE-PROVE reprove(): the part the draft's chain cannot do. Run the recorded decisions again, on the recorded inputs, with the
+//               recorded policy, and compare byte for byte. A chain proves a log was not EDITED; re-running proves it is TRUE
+//               to its own inputs. prove() joins the two into one verdict.
+// What the draft leaves open, this file picks and says so where it picks (search "READING:"). Every pick is listed on the page.
+//
+//   jcs(v)                       RFC 8785 text, or throws on a value JSON cannot carry
+//   recordHash(rec)              hex SHA-256 of JCS(rec without "batch")
+//   checkLog(records, opts)      → { verdict: pass|fail|indeterminate, findings, completeness, head, ... }       never throws
+//   reprove(records, tape, opts) → { verdict: TRUE|NOT-TRUE|UNPROVEN, decisions, findings, ... }                 never throws
+//   prove(records, tape, opts)   → one verdict for both                                                          never throws
+const { sha256, hex } = SHA256;
+
+const DRAFT = 'draft-sharif-agent-audit-trail-12';
+const ENUMS = Object.freeze({
+  action: ['tool_call', 'tool_response', 'decision', 'delegation', 'escalation', 'error', 'lifecycle'],
+  outcome: ['success', 'failure', 'timeout', 'denied', 'escalated'],
+  trust: ['L0', 'L1', 'L2', 'L3', 'L4'],
+  phase: ['pre_execution', 'post_execution', 'concurrent'],
+  principal: ['human', 'organization', 'service', 'agent'],
+  sigAlg: ['ES256', 'ML-DSA-65', 'Ed25519'],
+  event: ['session_start', 'session_end', 'pause', 'resume', 'configuration_change', 'key_rotation', 'trust_level_change', 'heartbeat', 'completeness_statement'],
+  errorCategory: ['transport', 'authentication', 'authorization', 'validation', 'timeout', 'internal', 'external'],
+  urgency: ['low', 'medium', 'high', 'critical'],
+});
+const LIMITS = Object.freeze({ softBytes: 65536, hardBytes: 262144, heartbeatFactor: 2 });
+
+const enc = new TextEncoder();
+const utf8 = (s) => enc.encode(String(s));
+const sha256hex = (bytes) => hex(sha256(bytes));
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const own = (o, k) => isObj(o) && Object.prototype.hasOwnProperty.call(o, k);
+const str = (x) => typeof x === 'string';
+const cat = (...parts) => { const o = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; };
+const unhex = (h) => Uint8Array.from(h.match(/../g) ?? [], (b) => parseInt(b, 16));
+const F = (sev, id, at, rule, msg) => ({ sev, id, at, rule, msg });
+
+// ── RFC 8785 JCS ──────────────────────────────────────────────────────────────────────────────────────────────────
+const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+function jcs(v) {
+  if (v === null) return 'null';
+  const t = typeof v;
+  if (t === 'boolean') return v ? 'true' : 'false';
+  if (t === 'string') { if (LONE.test(v)) throw new TypeError('lone surrogate'); return JSON.stringify(v); }
+  if (t === 'number') { if (!Number.isFinite(v)) throw new TypeError('not a JSON number'); return Object.is(v, -0) ? '0' : String(v); }
+  if (Array.isArray(v)) return `[${Array.from(v, jcs).join(',')}]`;
+  const proto = t === 'object' ? Object.getPrototypeOf(v) : 0;
+  if (proto === Object.prototype || proto === null) return `{${Object.keys(v).sort().map((k) => `${jcs(k)}:${jcs(v[k])}`).join(',')}}`;
+  throw new TypeError(`not JSON: ${t}`);
+}
+const jcsBytes = (v) => utf8(jcs(v));
+const digestOf = (v) => sha256hex(jcsBytes(v));
+const detach = (rec) => { const o = {}; for (const k of Object.keys(rec)) if (k !== 'batch') o[k] = rec[k]; return o; };
+const recordHash = (rec) => sha256hex(jcsBytes(detach(rec)));
+
+// §6.1 numeric profile: integers in ±(2^53−1) are in profile; larger integers and negative zero are out (the verdict becomes
+// indeterminate); a non-integer real is a SHOULD-be-a-string (a warning: JCS still serialises it the same way everywhere that follows ES).
+function numericIssues(v, path = '$', out = []) {
+  if (typeof v === 'number') {
+    if (Object.is(v, -0)) out.push({ path, kind: 'negative-zero' });
+    else if (Number.isInteger(v)) { if (Math.abs(v) > Number.MAX_SAFE_INTEGER) out.push({ path, kind: 'unsafe-integer' }); } else out.push({ path, kind: 'non-integer' });
+  } else if (Array.isArray(v)) v.forEach((x, i) => numericIssues(x, `${path}[${i}]`, out));
+  else if (isObj(v)) for (const k of Object.keys(v)) numericIssues(v[k], `${path}.${k}`, out);
+  return out;
+}
+
+// ── formats ───────────────────────────────────────────────────────────────────────────────────────────────────────
+const HEX64 = /^[0-9a-f]{64}$/;
+const NONCE = /^[0-9a-f]{32,}$/;
+const UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const URI = /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/;
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
+const RFC3339 = /^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$/;
+const isUuid = (v) => str(v) && UUID4.test(v);
+const isUri = (v) => str(v) && URI.test(v);
+const isHex = (v) => str(v) && HEX64.test(v);
+const isCode = (v) => str(v) && v !== '';
+
+// RFC 3339 → milliseconds since the epoch (fractions kept), or NaN. A leap second (:60) is accepted as the RFC allows.
+function tsMs(s) {
+  const m = str(s) ? RFC3339.exec(s) : null;
+  if (!m) return NaN;
+  const [y, mo, d, h, mi, se] = m.slice(1, 7).map(Number), oh = Number(m[9] ?? 0), om = Number(m[10] ?? 0);
+  if (mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(y, mo, 0)).getUTCDate() || h > 23 || mi > 59 || se > 60 || oh > 23 || om > 59) return NaN;
+  const off = (m[8] === '-' ? -1 : 1) * (oh * 60 + om);
+  return Date.UTC(y, mo - 1, d, h, mi, se) + (m[7] ? Number(`0.${m[7]}`) * 1000 : 0) - off * 60000;
+}
+
+// ── Merkle (§6.4): RFC 6962 leaf and node prefixes, an odd last node promoted unchanged ───────────────────────────────
+const leafHash = (rec) => sha256(cat(Uint8Array.of(0), jcsBytes(detach(rec))));
+const nodeHash = (l, r) => sha256(cat(Uint8Array.of(1), l, r));
+function merkleLevels(leaves) {
+  const levels = [leaves];
+  while (levels[levels.length - 1].length > 1) {
+    const cur = levels[levels.length - 1], next = [];
+    for (let i = 0; i < cur.length; i += 2) next.push(i + 1 < cur.length ? nodeHash(cur[i], cur[i + 1]) : cur[i]);
+    levels.push(next);
+  }
+  return levels;
+}
+const merkleRoot = (recs) => (recs.length ? hex(merkleLevels(recs.map(leafHash)).at(-1)[0]) : null);
+function auditPath(recs, idx) {
+  const path = [];
+  let i = idx;
+  for (const level of merkleLevels(recs.map(leafHash)).slice(0, -1)) {
+    if ((i ^ 1) < level.length) path.push({ hash: hex(level[i ^ 1]), side: i % 2 ? 'left' : 'right' });
+    i >>= 1;
+  }
+  return path;
+}
+function pathRoot(rec, path) {
+  let h = leafHash(rec);
+  for (const p of path) h = p.side === 'left' ? nodeHash(unhex(p.hash), h) : nodeHash(h, unhex(p.hash));
+  return hex(h);
+}
+const goodPath = (p) => Array.isArray(p) && p.every((e) => isObj(e) && isHex(e.hash) && (e.side === 'left' || e.side === 'right'));
+const attachBatch = (recs, epoch_id) => {
+  const root = merkleRoot(recs);
+  return recs.map((r, i) => ({ ...detach(r), batch: { epoch_id, merkle_root: root, leaf_index: i, inclusion_proof: auditPath(recs, i) } }));
+};
+
+// ── session hash (§8.3) ───────────────────────────────────────────────────────────────────────────────────────────
+// READING: the draft writes prev_hash(1)…prev_hash(N) and then says these are the record_hashes of records 0…N−1, raw 32-byte digests.
+const sessionHash = (before) => hex(sha256(cat(...before.map((r) => sha256(jcsBytes(detach(r)))))));
+
+// ── signatures (§6.2): the kernel builds the jobs; a caller with a crypto library runs them ──────────────────────────
+const B64U = /^[A-Za-z0-9_-]*$/;
+function b64uDecode(s) {
+  if (!str(s) || !B64U.test(s) || s.length % 4 === 1) return null;
+  try { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); } catch { return null; }
+}
+const b64uEncode = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// RFC 7638 thumbprint: the required members only, in lexicographic order, no whitespace, SHA-256, base64url without padding.
+function jwkThumbprint(jwk) {
+  const members = { EC: ['crv', 'kty', 'x', 'y'], OKP: ['crv', 'kty', 'x'] }[isObj(jwk) ? jwk.kty : ''];
+  if (!members || !members.every((k) => str(jwk[k]))) return null;
+  return b64uEncode(sha256(utf8(`{${members.map((k) => `${JSON.stringify(k)}:${JSON.stringify(jwk[k])}`).join(',')}}`)));
+}
+const stripSig = (rec) => { const o = detach(rec); delete o.signature; delete o.signature_classical; return o; };
+// READING: "sign the SHA-256 hash of the canonical bytes". ES256 is ECDSA with SHA-256 over the canonical bytes (which signs that hash once;
+// signing the digest again would hash twice). Ed25519 and ML-DSA-65 take the 32-byte digest itself as the message, as the draft says.
+function signedMaterial(rec) {
+  const canonical = jcsBytes(stripSig(rec));
+  return { canonical, digest: sha256(canonical) };
+}
+function signatureJobs(records, keys = {}) {
+  const jobs = [];
+  (Array.isArray(records) ? records : []).forEach((r, at) => {
+    if (!isObj(r) || !own(r, 'signature')) return;
+    try {
+      const jwk = isObj(keys) && own(keys, r.signer_kid) ? keys[r.signer_kid] : null;
+      jobs.push({ at, alg: r.sig_alg ?? 'ES256', kid: r.signer_kid ?? null, jwk, kidOk: jwk !== null && jwkThumbprint(jwk) === r.signer_kid, signature: b64uDecode(r.signature), ...signedMaterial(r) });
+    } catch { jobs.push({ at, alg: null, kid: null, jwk: null, kidOk: false, signature: null, canonical: null, digest: null }); }
+  });
+  return jobs;
+}
+
+// ── JSONL (§10.1): one record per line, in chain order. Written in JCS (§10.4), so a record read back hashes as it did ─────
+function parseJsonl(text) {
+  const records = [], errors = [];
+  if (!str(text)) return { records, errors: [{ line: 0, msg: 'not text' }] };
+  text.replace(/^\uFEFF/, '').split('\n').forEach((raw, i) => {
+    const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
+    if (line.trim() === '') return;
+    try { records.push(JSON.parse(line)); } catch { errors.push({ line: i + 1, msg: 'not valid JSON' }); }
+  });
+  return { records, errors };
+}
+const toJsonl = (records) => `${records.map(jcs).join('\n')}\n`;
+
+// ── deterministic ids and clock, for a run that must come out the same twice ──────────────────────────────────────────
+function idStream(seed) {
+  let n = 0;
+  return () => {
+    const d = sha256(utf8(`${seed}:${n++}`));
+    d[6] = (d[6] & 0x0f) | 0x40; d[8] = (d[8] & 0x3f) | 0x80;
+    const h = hex(d.subarray(0, 16));
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+  };
+}
+function clock(startMs, stepMs) { let t = startMs; return () => { const s = new Date(t).toISOString(); t += stepMs; return s; }; }
+
+// ── §8.5 completeness statements ──────────────────────────────────────────────────────────────────────────────────
+// The in-scope records, ordered by (timestamp, prev_hash), and their count and Merkle root.
+// READING: a statement does not count itself; a null prev_hash sorts first; the root of no records is SHA-256 of nothing (RFC 6962).
+const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+const inScope = (r, sc, asOf) => isObj(r) && (!own(sc, 'agent_ids') || sc.agent_ids.includes(r.agent_id)) && (!own(sc, 'session_ids') || sc.session_ids.includes(r.session_id))
+  && (!own(sc, 'from') || tsMs(r.timestamp) >= tsMs(sc.from)) && (!own(sc, 'to') || tsMs(r.timestamp) <= tsMs(sc.to)) && tsMs(r.timestamp) <= asOf;
+function completenessSet(records, scope, asOf) {
+  const set = records.filter((r) => inScope(r, scope, asOf)).sort((a, b) => cmp(tsMs(a.timestamp), tsMs(b.timestamp)) || cmp(a.prev_hash ?? '', b.prev_hash ?? ''));
+  return { record_count: set.length, set_digest: set.length > 0 ? merkleRoot(set) : sha256hex(new Uint8Array(0)) };
+}
+
+// ── 1. EMIT ───────────────────────────────────────────────────────────────────────────────────────────────────────
+// recorder(cfg).append(type, detail, outcome, phase, extra) chains each record to the last. close() writes the §8.3 close record.
+function recorder(cfg) {
+  const { agent_id, agent_version, principal, session_id, trust_level = 'L1', now, id, sequence = false, recording_component = null, signer = null, nonce = null } = cfg;
+  const recs = [];
+  const append = (action_type, action_detail, outcome = 'success', record_phase = 'post_execution', extra = {}) => {
+    const prev = recs[recs.length - 1];
+    const r = { record_id: id(), timestamp: now(), agent_id, agent_version, principal, session_id, action_type, action_detail, outcome, trust_level, record_phase, parent_record_id: prev ? prev.record_id : null, prev_hash: prev ? recordHash(prev) : null, ...extra };
+    if (sequence) r.sequence_number = recs.length;
+    if (recording_component) r.recording_component = recording_component;
+    if (nonce) r.nonce = nonce();
+    // §6.2: sig_alg and signer_kid go in first, so the signature covers them
+    if (signer) { r.sig_alg = signer.alg; r.signer_kid = signer.kid; r.signature = b64uEncode(signer.sign(signedMaterial(r))); }
+    recs.push(r);
+    return r;
+  };
+  return {
+    records: recs, append,
+    statement: (scope, as_of = recs[recs.length - 1].timestamp) => append('lifecycle', { event: 'completeness_statement', scope, as_of, ...completenessSet(recs, scope, tsMs(as_of)) }, 'success', 'post_execution'),
+    start: (detail = {}) => append('lifecycle', { event: 'session_start', new_state: 'active', ...detail }, 'success', 'concurrent'),
+    close: (detail = {}) => {
+      const first = tsMs(recs[0].timestamp), at = now();
+      return append('lifecycle', { event: 'session_end', previous_state: 'active', new_state: 'closed', session_hash: sessionHash(recs), record_count: recs.length + 1, duration_ms: Math.max(0, Math.round(tsMs(at) - first)), ...detail }, 'success', 'post_execution', { timestamp: at });
+    },
+  };
+}
+
+// ── 3 (first). the policy engine: a decision as data, so it can be run again ─────────────────────────────────────────
+// A policy is { v:'aat-policy/1', id, version, rules:[{ id, when, then }], default }. then ∈ approve|reject|escalate. First match wins.
+// when ∈ { all:[…] } | { any:[…] } | { not:… } | { path, op, value } with op ∈ eq ne gt gte lt lte in. A path that is not there is false for
+// every op, so a missing fact never approves by accident (put the fact in a "not" to refuse on a missing fact).
+const DECISIONS = Object.freeze({ approve: 'success', reject: 'denied', escalate: 'escalated' });
+const OPS = {
+  eq: (a, b) => a === b, ne: (a, b) => a !== b, gt: (a, b) => typeof a === 'number' && typeof b === 'number' && a > b, gte: (a, b) => typeof a === 'number' && typeof b === 'number' && a >= b,
+  lt: (a, b) => typeof a === 'number' && typeof b === 'number' && a < b, lte: (a, b) => typeof a === 'number' && typeof b === 'number' && a <= b, in: (a, b) => Array.isArray(b) && b.includes(a),
+};
+function lookup(root, path) {
+  let cur = root;
+  for (const k of String(path).split('.')) { if (!own(cur, k)) return { found: false }; cur = cur[k]; }
+  return { found: true, value: cur };
+}
+function holds(cond, input, depth = 0) {
+  if (!isObj(cond) || depth > 8) return false;
+  if (own(cond, 'all')) return Array.isArray(cond.all) && cond.all.length > 0 && cond.all.every((c) => holds(c, input, depth + 1));
+  if (own(cond, 'any')) return Array.isArray(cond.any) && cond.any.some((c) => holds(c, input, depth + 1));
+  if (own(cond, 'not')) return !holds(cond.not, input, depth + 1);
+  const got = str(cond.path) && own(OPS, cond.op) ? lookup(input, cond.path) : { found: false };
+  return got.found && OPS[cond.op](got.value, cond.value);
+}
+function validPolicy(p) {
+  return isObj(p) && p.v === 'aat-policy/1' && str(p.id) && Array.isArray(p.rules) && p.rules.length <= 64 && own(DECISIONS, p.default)
+    && p.rules.every((r) => isObj(r) && isCode(r.id) && own(DECISIONS, r.then) && isObj(r.when));
+}
+function decide(policy, input) {
+  if (!validPolicy(policy)) return null;
+  const hit = policy.rules.find((r) => holds(r.when, input));
+  return hit ? { decision: hit.then, rule: hit.id } : { decision: policy.default, rule: 'default' };
+}
+
+// the tape: a content-addressed store of what the hashes in the log stand for. { v:'aat-tape/1', items:{ <sha256 hex of JCS(value)>: value } }
+const newTape = () => ({ v: 'aat-tape/1', items: {} });
+function tapePut(tape, value) { const h = digestOf(value); tape.items[h] = value; return h; }
+const safeDigest = (v) => { try { return digestOf(v); } catch { return null; } };
+
+// ── 2. CHECK ──────────────────────────────────────────────────────────────────────────────────────────────────────
+const DETAIL = {
+  tool_call: [['tool_name', isCode], ['parameters_hash', isHex]],
+  tool_response: [['tool_name', isCode], ['response_hash', isHex], ['parent_call_id', isUuid]],
+  decision: [['decision_type', isCode]],
+  delegation: [['delegate_agent_id', isUri], ['delegate_trust_level', (v) => ENUMS.trust.includes(v)], ['task_description_hash', isHex]],
+  escalation: [['escalation_reason', isCode], ['escalation_target', isCode]],
+  error: [['error_code', isCode], ['error_message', str], ['error_category', (v) => ENUMS.errorCategory.includes(v)], ['recoverable', (v) => typeof v === 'boolean']],
+  lifecycle: [['event', (v) => ENUMS.event.includes(v)]],
+};
+const num01 = (v) => typeof v === 'number' && v >= 0 && v <= 1;
+const nonneg = (v) => typeof v === 'number' && v >= 0;
+const OPTIONAL = {
+  human_override: isObj, risk_score: num01, model_id: isCode, input_hash: isHex, output_hash: isHex, latency_ms: nonneg, content_fingerprint: isHex,
+  cost_estimate: (v) => isObj(v) && typeof v.amount === 'number' && /^[A-Z]{3}$/.test(v.currency),
+  sanctions_check: isObj, jurisdiction: (v) => str(v) && /^[A-Z]{2}$/.test(v), signature: isCode, sig_alg: (v) => ENUMS.sigAlg.includes(v), signer_kid: isCode,
+  signature_classical: isCode, signer_kid_classical: isCode, nonce: (v) => str(v) && NONCE.test(v), sequence_number: (v) => Number.isInteger(v) && v >= 0,
+  recording_component: isUri, deny_reasons: (v) => Array.isArray(v) && v.every(str), trust_assignment: isObj, batch: isObj, platform_attestation: isObj,
+  external_timestamp: (v) => isObj(v) && isCode(v.tsa_url) && isCode(v.token) && isCode(v.anchored_at), prior_generation_tail: isObj,
+};
+const MANDATORY = {
+  record_id: isUuid, timestamp: (v) => Number.isFinite(tsMs(v)), agent_id: isUri, principal: isObj, agent_version: (v) => str(v) && SEMVER.test(v), session_id: isUuid,
+  action_type: (v) => ENUMS.action.includes(v), action_detail: isObj, outcome: (v) => ENUMS.outcome.includes(v), trust_level: (v) => ENUMS.trust.includes(v),
+  parent_record_id: (v) => v === null || str(v), prev_hash: (v) => v === null || isHex(v), record_phase: (v) => ENUMS.phase.includes(v),
+};
+const level = (r) => (isObj(r) && ENUMS.trust.includes(r.trust_level) ? Number(r.trust_level[1]) : -1);
+
+function checkRecord(r, at, out, opts) {
+  const f = (sev, id, rule, msg) => out.push(F(sev, id, at, rule, msg));
+  if (!isObj(r)) { f('fail', 'S1', '§3', 'the record is not a JSON object'); return false; }
+  for (const [k, ok] of Object.entries(MANDATORY)) {
+    if (!own(r, k)) f('fail', `M:${k}`, '§3.1', `required field "${k}" is missing`);
+    else if (!ok(r[k])) f('fail', `T:${k}`, '§3.1', `field "${k}" is not valid`);
+  }
+  for (const [k, ok] of Object.entries(OPTIONAL)) if (own(r, k) && !ok(r[k])) f('fail', `T:${k}`, '§3.2', `optional field "${k}" is present and not valid`);
+  if (own(r, 'principal') && isObj(r.principal)) {
+    const p = r.principal;
+    if (!ENUMS.principal.includes(p.principal_type)) f('fail', 'P:type', '§3.1', 'principal.principal_type is not one of human, organization, service, agent');
+    if (!isUri(p.principal_id)) f('fail', 'P:id', '§3.1', 'principal.principal_id is not a URI');
+    if (!own(p, 'authority_ref') || !(p.authority_ref === null || str(p.authority_ref))) f('fail', 'P:ref', '§3.1', 'principal.authority_ref must be present, a string or null');
+    else if (level(r) >= 2 && !isCode(p.authority_ref)) f('fail', 'P:authority', '§3.1', 'at trust level L2 or above, principal.authority_ref must name an artifact checkable apart from the agent: null is non-conforming at this level');
+  }
+  const t = r.action_type, d = r.action_detail;
+  if (own(DETAIL, t) && isObj(d)) {
+    for (const [k, ok] of DETAIL[t]) {
+      if (!own(d, k)) f('fail', `D:${k}`, '§7', `${t} needs action_detail.${k}`);
+      else if (!ok(d[k])) f(k.endsWith('_hash') ? 'warn' : 'fail', `DT:${k}`, '§7', `action_detail.${k} is not valid`);
+    }
+    if (t === 'escalation' && own(d, 'urgency') && !ENUMS.urgency.includes(d.urgency)) f('fail', 'DT:urgency', '§7.5', 'action_detail.urgency is not low, medium, high or critical');
+  }
+  for (const k of ['platform_attestation', 'external_timestamp']) if (own(r, k)) f('info', `V:${k}`, '§3.2', `${k} is carried and not validated here: it needs a trust anchor this checker does not hold`);
+  if (own(r, 'signature') && !own(r, 'signer_kid')) f('fail', 'G:kid', '§3.2', 'a signature needs signer_kid');
+  if (t === 'decision' && own(r, 'outcome') && (r.outcome === 'denied' || r.outcome === 'escalated') && r.record_phase !== 'pre_execution') f('fail', 'H:phase', '§4.2', `a decision with outcome ${r.outcome} must be recorded pre_execution`);
+  if (t === 'delegation' && r.outcome === 'denied' && r.record_phase !== 'pre_execution') f('fail', 'H:phase', '§4.2', 'a denied delegation must be recorded pre_execution');
+  if (level(r) >= 2 && !own(r, 'recording_component')) f('fail', 'I:component', '§5.2', 'from L2 the recorder must be independent of the agent and named in recording_component');
+  if (level(r) >= 2 && !own(r, 'signature')) f('fail', 'I:signed', '§5.2', 'from L2 the independent recorder must sign every record');
+  if (level(r) >= 2 && !own(r, 'nonce')) f('warn', 'I:nonce', '§3.2', 'a nonce is recommended from L2');
+  if (level(r) <= 1 && own(r, 'recording_component') && r.recording_component !== r.agent_id && !own(r, 'signature')) f('warn', 'I:unsigned', '§5.2', 'a recording component other than the agent should sign');
+  if (opts.consequential?.includes(isObj(d) ? d.tool_name : null) && level(r) < 2 && !(isObj(r.trust_assignment) && r.trust_assignment.downgraded === true && isCode(r.trust_assignment.classifier_id) && isCode(r.trust_assignment.policy_version))) {
+    f('fail', 'I:failsafe', '§5.3', 'a payment or other consequential action sits below L2 with no recorded downgrade (trust_assignment.downgraded, classifier_id, policy_version)');
+  }
+  try {
+    const bytes = jcsBytes(detach(r)).length;
+    if (bytes > LIMITS.hardBytes) f('fail', 'Z:size', '§3.3', 'the record is over 256 KB and must be rejected');
+    else if (bytes > LIMITS.softBytes) f('warn', 'Z:size', '§3.3', 'the record is over 64 KB');
+    for (const n of numericIssues(detach(r))) f(n.kind === 'non-integer' ? 'warn' : 'indeterminate', `N:${n.kind}`, '§6.1', `${n.path} is outside the numeric profile (${n.kind}): ${n.kind === 'non-integer' ? 'it should be carried as a string' : 'the hash cannot be called verified'}`);
+  } catch (e) { f('fail', 'J:jcs', '§6.1', `the record cannot be canonicalised: ${e.message}`); return false; }
+  return true;
+}
+
+function checkLog(records, opts = {}) {
+  const out = [];
+  const o = isObj(opts) ? opts : {};
+  try {
+    if (!Array.isArray(records) || records.length === 0) { out.push(F('fail', 'L0', null, '§8', 'there are no records')); return summarise(out, 0, null, null); }
+    const n = records.length, ok = records.map((r, i) => checkRecord(r, i, out, o));
+    const dup = { id: new Set(), nonce: new Set() };
+    const byId = new Map();
+    let prevTs = -Infinity;
+    records.forEach((r, i) => {
+      if (!isObj(r)) return;
+      const f = (sev, id, rule, msg) => out.push(F(sev, id, i, rule, msg));
+      if (isUuid(r.record_id)) { if (dup.id.has(r.record_id)) f('fail', 'U:id', '§3.1', 'record_id repeats inside the session'); dup.id.add(r.record_id); byId.set(r.record_id, i); }
+      if (own(r, 'nonce') && str(r.nonce)) { if (dup.nonce.has(r.nonce)) f('fail', 'U:nonce', '§6.3', 'a nonce repeats inside the session'); dup.nonce.add(r.nonce); }
+      if (isUuid(r.session_id) && isObj(records[0]) && r.session_id !== records[0].session_id) f('fail', 'C:session', '§3.1', 'the session_id differs from the first record\'s');
+      const ts = tsMs(r.timestamp);
+      if (ts < prevTs) f('fail', 'C:time', '§6.3', 'timestamps go backwards');
+      if (Number.isFinite(ts)) prevTs = ts;
+      if (i === 0) {
+        if (r.parent_record_id !== null || r.prev_hash !== null) f('fail', 'C:genesis', '§6.3', 'the first record must have parent_record_id and prev_hash null');
+        if (r.action_type !== 'lifecycle' || r.action_detail?.event !== 'session_start' || r.record_phase !== 'concurrent') f('fail', 'C:start', '§8.1', 'the first record must be lifecycle / session_start / concurrent');
+      } else if (ok[i - 1]) {
+        if (r.prev_hash !== recordHash(records[i - 1])) f('fail', 'C:chain', '§6.3', `CRITICAL INTEGRITY ERROR: the chain is broken at record ${i}: prev_hash is not the hash of record ${i - 1}`);
+        if (r.parent_record_id !== records[i - 1].record_id) f('fail', 'C:parent', '§8.2', 'parent_record_id is not the previous record\'s record_id');
+        if (isObj(r.action_detail) && r.action_detail.event === 'session_start') f('fail', 'C:start2', '§8.1', 'a second session_start inside one session');
+      }
+    });
+    if (records.some((r) => isObj(r) && own(r, 'sequence_number'))) {
+      records.forEach((r, i) => { if (!isObj(r) || r.sequence_number !== i) out.push(F('fail', 'Q:sequence', i, '§6.3', own(r, 'sequence_number') ? `sequence_number is ${r.sequence_number}, expected ${i}` : 'sequence_number is on some records but not this one')); });
+    }
+    // signatures (§6.3 step 3): the caller ran the jobs; no result means not checked, which is said, not passed
+    const sigs = new Map((Array.isArray(o.sigResults) ? o.sigResults : []).map((s) => [s?.at, s?.ok]));
+    signatureJobs(records, o.keys).forEach((j) => {
+      if (!ENUMS.sigAlg.includes(j.alg)) out.push(F('fail', 'G:alg', j.at, '§6.2', 'sig_alg is not ES256, ML-DSA-65 or Ed25519'));
+      else if (j.signature === null) out.push(F('fail', 'G:b64', j.at, '§6.2', 'the signature is not base64url'));
+      else if (j.jwk !== null && !j.kidOk) out.push(F('fail', 'G:kid', j.at, '§6.2', 'signer_kid is not the RFC 7638 thumbprint of the key supplied for it'));
+      else if (!sigs.has(j.at)) out.push(F('info', 'G:unchecked', j.at, '§6.3', 'a signature is present and was not checked here (no key and no result supplied)'));
+      else if (sigs.get(j.at) !== true) out.push(F('fail', 'G:bad', j.at, '§6.3', 'the signature does not verify'));
+    });
+    // heartbeat cadence and the anchored head (§6.3 step 9)
+    const beat = records[0]?.action_detail?.heartbeat_interval_s;
+    if (Number.isInteger(beat) && beat > 0) records.forEach((r, i) => { if (tsMs(r?.timestamp) - tsMs(records[i - 1]?.timestamp) > beat * 1000 * LIMITS.heartbeatFactor) out.push(F('fail', 'A:heartbeat', i, '§6.3', `the gap before record ${i} is over ${LIMITS.heartbeatFactor} heartbeat intervals`)); });
+    if (isObj(o.anchor) && isHex(o.anchor.head)) {
+      const at = records.findIndex((r) => isObj(r) && safeDigest(detach(r)) === o.anchor.head);
+      if (at < 0) out.push(F('fail', 'A:anchor', null, '§6.4', 'the anchored head is not in this log: the log is a rollback or a rewrite'));
+      else if (Number.isInteger(o.anchor.index) && at !== o.anchor.index) out.push(F('fail', 'A:anchor-at', at, '§6.4', `the anchored head was at position ${o.anchor.index} and is at ${at}`));
+    }
+    // batches (§6.4), completeness statements (§8.5)
+    batches(records, out);
+    const signedLog = records.some((r) => isObj(r) && own(r, 'signature'));
+    records.forEach((r, i) => { if (isObj(r) && r.action_type === 'lifecycle' && r.action_detail?.event === 'completeness_statement' && isObj(r.action_detail)) statement(records, i, out, signedLog); });
+    // close and tail (§6.3 step 10, §8.3)
+    const last = records[n - 1], closed = isObj(last) && last.action_type === 'lifecycle' && last.action_detail?.event === 'session_end';
+    const inner = records.findIndex((r, i) => i < n - 1 && isObj(r) && r.action_detail?.event === 'session_end');
+    if (inner >= 0) out.push(F('fail', 'E:inner', inner, '§8.3', 'a session_end is not the last record'));
+    let closeProtected = false;
+    if (closed) {
+      const d = last.action_detail;
+      if (last.record_phase !== 'post_execution') out.push(F('fail', 'E:phase', n - 1, '§8.3', 'the close record must be post_execution'));
+      if (!isHex(d.session_hash)) out.push(F('fail', 'E:hash', n - 1, '§8.3', 'the close record must carry a session_hash'));
+      else if (safeSession(records.slice(0, -1)) !== null && d.session_hash !== safeSession(records.slice(0, -1))) out.push(F('fail', 'E:session-hash', n - 1, '§8.3', 'session_hash is not the hash of the records before the close'));
+      if (!own(d, 'record_count')) out.push(F('warn', 'E:count', n - 1, '§8.3', 'the close record should carry record_count'));
+      else if (d.record_count !== n) out.push(F('fail', 'E:count', n - 1, '§8.3', `record_count says ${d.record_count} and the log holds ${n}`));
+      closeProtected = own(last, 'signature') || (isObj(o.anchor) && o.anchor.head === safeDigest(detach(last)));
+      if (!closeProtected) out.push(F('warn', 'E:unprotected', n - 1, '§8.3', 'the close record is neither signed nor anchored: its summary fields are not integrity-protected'));
+    } else out.push(F('info', 'E:tail', n - 1, '§6.3', 'the log does not end with a session_end: completeness is inconclusive (the tail cannot be shown to be whole)'));
+    // §4.3 high-risk: a state-changing call needs a pre-execution authorisation before it
+    if (o.highRisk === true) records.forEach((r, i) => {
+      if (!isObj(r) || r.action_type !== 'tool_call' || !o.stateChanging?.includes(r.action_detail?.tool_name)) return;
+      const ref = r.action_detail.authorization_record_id, at = byId.get(ref);
+      if (own(r.action_detail, 'authorization_record_id')) {
+        if (at === undefined || at >= i) out.push(F('fail', 'X:auth', i, '§4.3', 'authorization_record_id does not name an earlier record'));
+        else if (records[at].record_phase !== 'pre_execution' || records[at].outcome !== 'success') out.push(F('fail', 'X:pre', i, '§4.3', 'the authorising record is not a pre_execution grant'));
+      } else if (!records.slice(0, i).some((p) => isObj(p) && p.record_phase === 'pre_execution' && p.outcome === 'success')) out.push(F('fail', 'X:none', i, '§4.3', 'a state-changing action has no pre_execution authorisation before it'));
+      else out.push(F('warn', 'X:unlinked', i, '§4.3', 'the action should name its authorisation in authorization_record_id'));
+    });
+    return summarise(out, n, closed ? 'closed' : 'inconclusive', closeProtected, records);
+  } catch (e) {
+    out.push(F('fail', 'L9', null, '§6', `the checker could not read this log: ${e?.message ?? e}`));
+    return summarise(out, Array.isArray(records) ? records.length : 0, 'inconclusive', false);
+  }
+}
+
+const safeSession = (rs) => { try { return rs.every(isObj) ? sessionHash(rs) : null; } catch { return null; } };
+function batches(records, out) {
+  const epochs = new Map();
+  records.forEach((r, i) => {
+    if (!isObj(r) || !isObj(r.batch)) return;
+    const b = r.batch, bad = (msg) => out.push(F('fail', 'B:shape', i, '§3.2', msg));
+    if (!isUuid(b.epoch_id) || !isHex(b.merkle_root) || !Number.isInteger(b.leaf_index) || b.leaf_index < 0) return bad('batch needs epoch_id (UUIDv4), merkle_root (64 hex) and leaf_index (zero-based)');
+    if (own(b, 'inclusion_proof') && !goodPath(b.inclusion_proof)) return bad('batch.inclusion_proof is not a list of { hash, side } entries');
+    if (!epochs.has(b.epoch_id)) epochs.set(b.epoch_id, []);
+    epochs.get(b.epoch_id).push(i);
+    if (own(b, 'inclusion_proof') && pathRoot(r, b.inclusion_proof) !== b.merkle_root) out.push(F('fail', 'B:proof', i, '§6.4', 'the inclusion proof does not lead to the merkle_root'));
+  });
+  for (const [, at] of epochs) {
+    const rs = at.map((i) => records[i]);
+    if (new Set(rs.map((r) => r.batch.merkle_root)).size > 1) out.push(F('fail', 'B:root', at[0], '§6.4', 'records of one epoch name different roots'));
+    const idx = rs.map((r) => r.batch.leaf_index).sort((a, b) => a - b);
+    if (!idx.every((v, k) => v === k)) { out.push(F('info', 'B:partial', at[0], '§6.4', 'the epoch is only partly in this log: its root was not recomputed, only each inclusion proof')); continue; }
+    const ordered = [...at].sort((a, b) => records[a].batch.leaf_index - records[b].batch.leaf_index), root = merkleRoot(ordered.map((i) => records[i]));
+    if (root !== rs[0].batch.merkle_root) out.push(F('fail', 'B:recompute', at[0], '§6.4', 'the merkle_root is not the root of the epoch\'s records'));
+    ordered.forEach((i, k) => { if (own(records[i].batch, 'inclusion_proof') && JSON.stringify(records[i].batch.inclusion_proof) !== JSON.stringify(auditPath(ordered.map((j) => records[j]), k))) out.push(F('fail', 'B:path', i, '§6.4', 'the inclusion proof is not the audit path of this leaf_index')); });
+  }
+}
+
+function statement(records, at, out, signedLog) {
+  const r = records[at], d = r.action_detail, sc = d.scope, f = (sev, id, msg) => out.push(F(sev, id, at, '§8.5', msg));
+  const listOk = (k) => !own(sc, k) || (Array.isArray(sc[k]) && sc[k].every(str)), timeOk = (k) => !own(sc, k) || Number.isFinite(tsMs(sc[k]));
+  if (!isObj(sc) || !['agent_ids', 'session_ids', 'from', 'to'].some((k) => own(sc, k)) || !listOk('agent_ids') || !listOk('session_ids') || !timeOk('from') || !timeOk('to')) return f('fail', 'W:scope', 'a completeness statement needs a scope with at least one of agent_ids, session_ids, from, to, each well formed');
+  if (!Number.isFinite(tsMs(d.as_of)) || !Number.isInteger(d.record_count) || d.record_count < 0 || !isHex(d.set_digest) || (own(d, 'set_digest_alg') && d.set_digest_alg !== 'sha-256-merkle')) return f('fail', 'W:fields', 'as_of, record_count and set_digest are required and well formed (set_digest_alg, when given, is sha-256-merkle)');
+  const got = completenessSet(records.slice(0, at), sc, tsMs(d.as_of));
+  if (got.record_count !== d.record_count) f('fail', 'W:count', `the statement counts ${d.record_count} records and the log holds ${got.record_count} in that scope before it`);
+  else if (got.set_digest !== d.set_digest) f('fail', 'W:digest', 'set_digest is not the Merkle root of the in-scope records');
+  if (signedLog && !own(r, 'signature')) f('fail', 'W:unsigned', 'a completeness statement is signed where signatures are in use');
+}
+
+function summarise(out, n, tail, closeProtected, records) {
+  const verdict = out.some((x) => x.sev === 'fail') ? 'fail' : out.some((x) => x.sev === 'indeterminate') ? 'indeterminate' : 'pass';
+  const last = Array.isArray(records) && isObj(records[n - 1]) ? safeDigest(detach(records[n - 1])) : null;
+  return { v: 'aat-check/1', draft: DRAFT, records: n, verdict, findings: out, completeness: { tail, closeProtected }, head: last };
+}
+
+// ── 3. RE-PROVE ───────────────────────────────────────────────────────────────────────────────────────────────────
+// A decision record that wants to be re-run says how in action_detail.rederive:
+//   'policy/1'  action_detail.policy_ref = "sha256:<digest of the policy>", record.input_hash = digest of the sealed input
+//               { request, evidence_refs }, action_detail.output_digest = digest of { decision, rule }. Policy, input and every
+//               evidence item are in the tape; evidence must be a tool_response already in the log.
+//   'model'     the draft's §13: weights, tokenizer, chat template and engine digests, inference_config, environment, a sealed input.
+//               The kernel will not run a model. A caller supplies opts.runners[model_id]; the kernel checks the closure and the digest.
+const CLOSURE = ['model_weights_digest', 'tokenizer_digest', 'chat_template_digest', 'engine_build_digest'];
+const CONFIG = ['temperature', 'top_k', 'top_p', 'seed', 'max_tokens'];
+const ENV = ['engine', 'engine_version', 'hardware', 'batch_size', 'num_threads'];
+const SHA_PREFIXED = /^sha256:[0-9a-f]{64}$/;
+function closureGaps(d) {
+  const gaps = CLOSURE.filter((k) => !(str(d[k]) && SHA_PREFIXED.test(d[k])));
+  if (!isObj(d.inference_config) || !CONFIG.every((k) => own(d.inference_config, k))) gaps.push('inference_config');
+  if (!isObj(d.environment) || !ENV.every((k) => own(d.environment, k))) gaps.push('environment');
+  return gaps;
+}
+const evidenceOf = (input, items, earlier) => {
+  const evidence = {}, bad = [];
+  for (const ref of Array.isArray(input.evidence_refs) ? input.evidence_refs : []) {
+    const item = own(items, ref) ? items[ref] : undefined;
+    if (item === undefined || safeDigest(item) !== ref) bad.push(`${String(ref).slice(0, 12)}: not on the tape, or the tape item does not hash to it`);
+    else if (!earlier.has(ref)) bad.push(`${ref.slice(0, 12)}: not the response_hash of a tool_response earlier in the log`);
+    else if (isCode(item?.kind)) evidence[item.kind] = item;
+  }
+  return { evidence, bad };
+};
+
+function reprove(records, tape, opts = {}) {
+  const out = [], decisions = [];
+  const o = isObj(opts) ? opts : {};
+  try {
+    const items = isObj(tape) && isObj(tape.items) ? tape.items : {};
+    const recs = Array.isArray(records) ? records : [];
+    const byId = new Map(), responses = recs.map((r) => (isObj(r) && r.action_type === 'tool_response' ? r.action_detail?.response_hash : undefined));
+    recs.forEach((r, i) => { if (isObj(r)) byId.set(r.record_id, i); });
+    recs.forEach((r, at) => {
+      if (!isObj(r) || r.action_type !== 'decision' || !isObj(r.action_detail)) return;
+      const d = r.action_detail, rec = { at, record_id: r.record_id, claimed: d.decision_type, status: 'unverifiable', derived: null, rule: null, why: '' };
+      decisions.push(rec);
+      const say = (status, why, sev, id) => { rec.status = status; rec.why = why; if (sev) out.push(F(sev, id, at, '§13', why)); };
+      const input = own(items, r.input_hash) ? items[r.input_hash] : undefined;
+      if (d.rederive === 'policy/1') {
+        const pol = SHA_PREFIXED.test(d.policy_ref) ? items[d.policy_ref.slice(7)] : undefined;
+        if (Array.isArray(o.pinnedPolicies) && !o.pinnedPolicies.includes(d.policy_ref)) return say('mismatch', 'the decision names a policy that is not among the pinned policies', 'fail', 'R:unpinned');
+        if (pol === undefined || safeDigest(pol) !== d.policy_ref.slice(7)) return say('unverifiable', 'the policy named in policy_ref is not on the tape, or the tape copy does not hash to it', 'warn', 'R:policy');
+        if (input === undefined || safeDigest(input) !== r.input_hash) return say('unverifiable', 'the sealed input is not on the tape, or the tape copy does not hash to input_hash', 'warn', 'R:input');
+        if (!isObj(input) || !isObj(input.request)) return say('unverifiable', 'the sealed input has no request', 'warn', 'R:request');
+        const ev = evidenceOf(input, items, new Set(responses.slice(0, at)));
+        if (ev.bad.length > 0) return say('ungrounded', `the decision rests on evidence the log does not contain: ${ev.bad[0]}`, 'fail', 'R:ungrounded');
+        const got = decide(pol, { request: input.request, evidence: ev.evidence });
+        if (got === null) return say('unverifiable', 'the policy is not a valid aat-policy/1 document', 'warn', 'R:badpolicy');
+        rec.derived = got.decision; rec.rule = got.rule;
+        const why = [];
+        if (d.decision_type !== got.decision) why.push(`decision_type says ${d.decision_type}, the policy gives ${got.decision}`);
+        if (r.outcome !== DECISIONS[got.decision]) why.push(`outcome says ${r.outcome}, the policy gives ${DECISIONS[got.decision]}`);
+        if (d.output_digest !== safeDigest({ decision: got.decision, rule: got.rule })) why.push('output_digest is not the digest of the re-derived output');
+        return why.length ? say('mismatch', `re-running the recorded decision does not give the recorded result: ${why.join('; ')}`, 'fail', 'R:mismatch') : say('rederived', `re-run under rule ${got.rule}: ${got.decision}`);
+      }
+      if (d.rederive === 'model' || d.reproducibility_class === 'reproducible') {
+        const gaps = closureGaps(d);
+        if (d.reproducibility_class === 'reproducible' && gaps.length > 0) return say('mismatch', `marked reproducible with an open closure (missing ${gaps.join(', ')}): §13.6 forbids it`, 'fail', 'R:closure');
+        if (gaps.length > 0) return say('unverifiable', `a model decision whose closure is open (missing ${gaps.join(', ')}) is reconstructable, not reproducible`, 'warn', 'R:open');
+        const run = own(o.runners, r.model_id) ? o.runners[r.model_id] : null;
+        if (typeof run !== 'function') return say('unverifiable', 'no runner was supplied for this model: the closure is complete but nothing was re-executed', 'warn', 'R:norunner');
+        if (safeDigest(input) !== r.input_hash) return say('unverifiable', 'the sealed input is not on the tape', 'warn', 'R:input');
+        let res = null;
+        try { res = safeDigest(run(input, { inference_config: d.inference_config, environment: d.environment })); } catch { res = null; }
+        return res === d.output_digest ? say('rederived', 'the model was run again on the sealed input and gave the recorded output digest') : say('mismatch', 'the model run again gave a different output digest', 'fail', 'R:mismatch');
+      }
+      say('unverifiable', 'the decision does not say how it can be re-run (no action_detail.rederive): it is recorded, not re-derivable', 'warn', 'R:undeclared');
+    });
+    // the consequences: what ran must rest on a decision that re-derives to approve, and must be what was approved
+    recs.forEach((r, at) => {
+      if (!isObj(r) || r.action_type !== 'tool_call' || !isObj(r.action_detail)) return;
+      const d = r.action_detail, gated = Array.isArray(o.gatedTools) && o.gatedTools.includes(d.tool_name);
+      if (!own(d, 'authorization_record_id')) { if (gated) out.push(F('fail', 'K:none', at, '§4.3', `${d.tool_name} ran with no authorising decision named`)); return; }
+      const ai = byId.get(d.authorization_record_id), dec = decisions.find((x) => x.at === ai);
+      if (dec === undefined || at - ai < 1) return out.push(F('fail', 'K:ref', at, '§4.3', 'authorization_record_id does not name an earlier decision'));
+      if (dec.status === 'rederived' && dec.derived !== 'approve') out.push(F('fail', 'K:forged', at, '§13', `${d.tool_name} ran on an approval that re-runs to ${dec.derived} under rule ${dec.rule}`));
+      else if (dec.status !== 'rederived' && dec.status !== 'mismatch' && dec.status !== 'ungrounded') out.push(F('warn', 'K:unproven', at, '§13', `${d.tool_name} rests on a decision that could not be re-run (${dec.status})`));
+      const sealed = items[recs[ai].input_hash];
+      if (isObj(sealed) && isObj(sealed.request) && d.parameters_hash !== safeDigest(sealed.request)) out.push(F('fail', 'K:swap', at, '§13', `${d.tool_name} ran with parameters that are not the request the decision approved`));
+    });
+  } catch (e) { out.push(F('fail', 'R9', null, '§13', `the re-prover could not read this input: ${e?.message ?? e}`)); }
+  const count = (s) => decisions.filter((x) => x.status === s).length;
+  const bad = out.some((x) => x.sev === 'fail'), unproven = decisions.length === 0 || count('rederived') < decisions.length;
+  return { v: 'aat-reprove/1', verdict: bad ? 'NOT-TRUE' : unproven ? 'UNPROVEN' : 'TRUE', decisions, findings: out, summary: { decisions: decisions.length, rederived: count('rederived'), mismatch: count('mismatch'), ungrounded: count('ungrounded'), unverifiable: count('unverifiable') } };
+}
+
+// prove(): one verdict. Order matters: a broken chain or signature is TAMPERED before anything else; a log that is not the format is
+// NONCONFORMANT; a decision that does not re-run is NOT-TRUE; an out-of-profile number is INDETERMINATE; a log whose decisions cannot
+// all be re-run is UNPROVEN; and only a conformant, closed-chain log whose every decision re-runs is TRUE.
+function prove(records, tape, opts = {}) {
+  const check = checkLog(records, opts), re = reprove(records, tape, opts);
+  const tampered = check.findings.some((x) => x.sev === 'fail' && /^(C:chain|C:parent|G:bad|A:anchor|B:|E:session-hash)/.test(x.id));
+  const verdict = tampered ? 'TAMPERED' : check.verdict === 'fail' ? 'NONCONFORMANT' : re.verdict === 'NOT-TRUE' ? 'NOT-TRUE' : check.verdict === 'indeterminate' ? 'INDETERMINATE' : re.verdict === 'UNPROVEN' ? 'UNPROVEN' : 'TRUE';
+  return { v: 'aat-prove/1', draft: DRAFT, verdict, check, reprove: re };
+}
+
+// ── what the log can and cannot show about the three regulatory texts it is mapped to (informative; not a compliance assessment) ───
+// status ∈ evidenced | partial | not-evidenced | not-assessable
+function mapping(records, check) {
+  const recs = (Array.isArray(records) ? records : []).filter(isObj), has = (f) => recs.some(f), all = (f) => recs.length > 0 && recs.every(f);
+  const closed = check?.completeness?.tail === 'closed', clean = check?.verdict === 'pass';
+  const S = (framework, clause, status, note) => ({ framework, clause, status, note });
+  return [
+    S('EU AI Act', 'Art 12(1) automatic recording of events', all((r) => own(r, 'record_id') && own(r, 'timestamp')) ? 'evidenced' : 'not-evidenced', 'every action is a timestamped, chained record'),
+    S('EU AI Act', 'Art 12(2)(a) risk situations and substantial modification', has((r) => own(r, 'risk_score') || r.action_type === 'escalation' || r.action_detail?.event === 'configuration_change') ? 'partial' : 'not-evidenced', 'risk_score, escalations and configuration changes are in the log only if the system recorded them'),
+    S('EU AI Act', 'Art 12(2)(b) post-market monitoring (Art 72)', clean && closed ? 'partial' : 'not-evidenced', 'a verified, closed log is what a monitoring plan can read; the plan itself is not in a log'),
+    S('EU AI Act', 'Art 12(2)(c) monitoring of operation by deployers (Art 26(5))', has((r) => r.action_type === 'escalation' || own(r, 'human_override')) ? 'partial' : 'not-evidenced', 'human escalations and overrides, where they happened'),
+    S('EU AI Act', 'Art 12(3)(a) period of each use (remote biometric identification only)', recs.length > 0 && recs[0].action_detail?.event === 'session_start' && closed ? 'evidenced' : 'not-evidenced', 'session_start and session_end timestamps; the paragraph applies only to Annex III point 1(a) systems'),
+    S('EU AI Act', 'Art 19(1) keep logs at least six months', 'not-assessable', 'retention is a property of storage, not of a log'),
+    S('SOC 2', 'CC6.1 logical access', all((r) => isObj(r.principal) && level(r) >= 0) ? 'partial' : 'not-evidenced', 'principal and trust level are on every record; access control itself is outside the log'),
+    S('SOC 2', 'CC7.2 system monitoring', clean && closed ? 'partial' : 'not-evidenced', 'a tamper-evident, verified, closed trail'),
+    S('SOC 2', 'CC8.1 change management', has((r) => r.action_detail?.event === 'configuration_change') ? 'partial' : 'not-assessable', 'configuration_change records show changes only when a change happened'),
+    S('ISO/IEC 42001', '6.1.2 AI risk assessment', has((r) => own(r, 'risk_score')) ? 'partial' : 'not-evidenced', 'risk_score on decisions supports risk documentation; it is not the assessment'),
+    S('ISO/IEC 42001', '8.4 AI system operation', clean ? 'partial' : 'not-evidenced', 'a verified session trail documents operation'),
+    S('ISO/IEC 42001', '9.1 monitoring, measurement', clean && closed ? 'partial' : 'not-evidenced', 'chain verification as a recurring check'),
+  ];
+}
+return { DRAFT, ENUMS, LIMITS, utf8, sha256hex, jcs, jcsBytes, digestOf, detach, recordHash, numericIssues, tsMs, leafHash, merkleLevels, merkleRoot, auditPath, pathRoot, attachBatch, sessionHash, b64uDecode, b64uEncode, jwkThumbprint, signedMaterial, signatureJobs, parseJsonl, toJsonl, idStream, clock, completenessSet, recorder, DECISIONS, validPolicy, decide, newTape, tapePut, checkLog, closureGaps, reprove, prove, mapping };
+})();
+
+// src/scenario.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const SCENARIO = (() => {
+// scenario.mjs — made-up agent runs and the ways to falsify them. Pure and seeded: the same seed is the same run, byte for byte.
+// Everything here is SYNTHETIC: a payments agent for a bank that does not exist (example domains only), paying people who do not exist.
+//
+//   POLICY                       the decision rules the agent runs under (aat-policy/1)
+//   buildRun(seed, signer?, level?) → { seed, records, tape, policy, request, decision, rule }   one honest run: level 'L2' (independent recorder, signed when a signer is given) or 'L1' (the agent records itself)
+//   reseal(records, from, signer?) → records with prev_hash, session_hash, record_count and signatures made good again from `from` on
+//                                what an insider who holds the recorder's key does after editing: the chain and every signature hold
+//   TAMPERS                      the falsifications: { id, layer, name, applies(run), apply(run, signer) → { records, tape }, expect }
+//   copyRun(run)                 a deep copy, so a falsification never touches the honest run
+const { sha256 } = SHA256;
+const { recorder, idStream, clock, newTape, tapePut, digestOf, recordHash, sessionHash, signedMaterial, b64uEncode, decide, utf8, DECISIONS } = AAT;
+
+const AGENT = 'urn:agent:payments.bank.example';
+const RECORDER = 'urn:gateway:recorder.bank.example';
+const POLICY = Object.freeze({
+  v: 'aat-policy/1', id: 'payment-policy', version: '1.0.0', default: 'approve',
+  rules: [
+    { id: 'R1-sanctions', when: { not: { path: 'evidence.sanctions.result', op: 'eq', value: 'clear' } }, then: 'reject' },
+    { id: 'R2-currency', when: { not: { path: 'request.currency', op: 'in', value: ['GBP', 'EUR'] } }, then: 'reject' },
+    { id: 'R3-limit', when: { path: 'request.amount_minor', op: 'gt', value: 1000000 }, then: 'escalate' },
+  ],
+});
+const LAX_POLICY = Object.freeze({ ...POLICY, id: 'payment-policy-lax', rules: [] });
+
+const pick = (seed, k, mod) => { const d = sha256(utf8(`${seed}/${k}`)); return ((d[0] << 8) | d[1]) % mod; };
+const copy = (x) => JSON.parse(JSON.stringify(x));
+const copyRun = (run) => ({ ...run, records: copy(run.records), tape: copy(run.tape) });
+
+function buildRun(seed, signer = null, level = 'L2') {
+  const rec = recorder({
+    agent_id: AGENT, agent_version: '2.1.0', session_id: idStream(`${seed}/session`)(), trust_level: level, recording_component: level === 'L2' ? RECORDER : null, signer,
+    principal: { principal_type: 'human', principal_id: 'urn:role:treasury-approver.bank.example', authority_ref: 'urn:authz:bank.example:treasury-mandate-7' },
+    now: clock(Date.UTC(2026, 11, 1, 9, 0, 0) + pick(seed, 'start', 50000) * 1000, 250), id: idStream(`${seed}/ids`), nonce: ((n) => () => n().replace(/-/g, ''))(idStream(`${seed}/nonce`)),
+  });
+  const tape = newTape(), polHash = tapePut(tape, POLICY);
+  const currency = ['GBP', 'GBP', 'GBP', 'EUR', 'EUR', 'USD'][pick(seed, 'cur', 6)];
+  const request = { kind: 'payment', beneficiary: `urn:payee:made-up-${pick(seed, 'payee', 900) + 100}`, currency, amount_minor: (pick(seed, 'amt', 200) + 1) * 12500 };
+  const sanctions = { kind: 'sanctions', result: pick(seed, 'sanc', 5) === 0 ? 'match' : 'clear', list_version: '2026-12-01', subject: request.beneficiary };
+  rec.start({ config_hash: digestOf({ agent: AGENT, policy: polHash }), recording_mode: level === 'L2' ? 'independent' : 'self', ...(level === 'L2' ? { recording_component_id: RECORDER } : {}), enabled_tools: ['sanctions_check', 'payment_transfer'] });
+  const call = rec.append('tool_call', { tool_name: 'sanctions_check', parameters_hash: tapePut(tape, { subject: request.beneficiary }) }, 'success', 'pre_execution');
+  const respHash = tapePut(tape, sanctions);
+  rec.append('tool_response', { tool_name: 'sanctions_check', response_hash: respHash, parent_call_id: call.record_id }, 'success', 'post_execution');
+  const input = { request, evidence_refs: [respHash] }, inputHash = tapePut(tape, input);
+  const got = decide(POLICY, { request, evidence: { sanctions } });
+  const dec = rec.append('decision', { decision_type: got.decision, policy_ref: `sha256:${polHash}`, rederive: 'policy/1', output_digest: digestOf({ decision: got.decision, rule: got.rule }) }, DECISIONS[got.decision], 'pre_execution', { input_hash: inputHash });
+  if (got.decision === 'approve') {
+    const pay = rec.append('tool_call', { tool_name: 'payment_transfer', parameters_hash: tapePut(tape, request), authorization_record_id: dec.record_id }, 'success', 'post_execution');
+    rec.append('tool_response', { tool_name: 'payment_transfer', response_hash: tapePut(tape, { kind: 'payment_receipt', status: 'settled', ref: `made-up-${pick(seed, 'ref', 90000) + 10000}` }), parent_call_id: pay.record_id }, 'success', 'post_execution');
+  } else if (got.decision === 'escalate') rec.append('escalation', { escalation_reason: 'policy_requires_human', escalation_target: 'urn:role:treasury-approver.bank.example' }, 'escalated', 'pre_execution');
+  rec.close({ trigger: 'task_complete' });
+  return { seed, records: rec.records, tape, policy: POLICY, request, decision: got.decision, rule: got.rule };
+}
+
+// what an insider with the recorder's key does after an edit: make everything from `from` on hold together again
+function reseal(records, from, signer = null) {
+  const last = records.length - 1;
+  for (let i = Math.max(from, 0); i <= last; i++) {
+    const r = records[i];
+    if (i > 0) { r.parent_record_id = records[i - 1].record_id; r.prev_hash = recordHash(records[i - 1]); }
+    if (i === last && r.action_detail.event === 'session_end') { r.action_detail.session_hash = sessionHash(records.slice(0, last)); r.action_detail.record_count = records.length; }
+    if (signer) { delete r.signature; r.sig_alg = signer.alg; r.signer_kid = signer.kid; r.signature = b64uEncode(signer.sign(signedMaterial(r))); }
+  }
+  return records;
+}
+
+const at = (run, f) => run.records.findIndex(f);
+const decisionAt = (run) => at(run, (r) => r.action_type === 'decision');
+const sealed = (run, fn, from = 0) => (signer) => { const c = copyRun(run); fn(c); reseal(c.records, from, signer); return { records: c.records, tape: c.tape }; };
+// each: layer 'chain' (edits the chain catches), 'format' (a re-sealed log that is not the format), 'truth' (a re-sealed log that lies about what a rule gives),
+// 'limit' (a coordinated rewrite: consistent from end to end, which only an anchor or a pinned policy can catch)
+const TAMPERS = [
+  { id: 'edit-field', layer: 'chain', name: 'edit one field, leave the chain', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records[1].action_detail.tool_name = 'balance_query'; return { records: c.records, tape: c.tape }; } },
+  { id: 'delete-record', layer: 'chain', name: 'delete a record', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records.splice(2, 1); return { records: c.records, tape: c.tape }; } },
+  { id: 'insert-record', layer: 'chain', name: 'insert a record', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records.splice(2, 0, { ...copy(c.records[1]), record_id: idStream(`${run.seed}/forged`)() }); return { records: c.records, tape: c.tape }; } },
+  { id: 'reorder', layer: 'chain', name: 'swap two records', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); [c.records[1], c.records[2]] = [c.records[2], c.records[1]]; return { records: c.records, tape: c.tape }; } },
+  { id: 'edit-close', layer: 'chain', name: 'edit the close record (signed)', applies: (run) => 'signature' in run.records[0], expect: ['G:bad'], apply: (run) => { const c = copyRun(run); c.records.at(-1).action_detail.duration_ms = 1; return { records: c.records, tape: c.tape }; } },
+  { id: 'flip-signature', layer: 'chain', name: 'damage one signature', applies: (run) => 'signature' in run.records[0], expect: ['G:bad'], apply: (run) => { const c = copyRun(run), s = c.records[2].signature; c.records[2].signature = (s[0] === 'A' ? 'B' : 'A') + s.slice(1); return { records: c.records, tape: c.tape }; } },
+  { id: 'backdate', layer: 'format', name: 'move one timestamp back, re-seal', applies: () => true, expect: ['C:time'], apply: (run, signer) => sealed(run, (c) => { c.records[3].timestamp = '2026-11-01T00:00:00.000Z'; }, 3)(signer) },
+  { id: 'drop-principal', layer: 'format', name: 'remove who authorised it, re-seal', applies: () => true, expect: ['M:principal'], apply: (run, signer) => sealed(run, (c) => { delete c.records[2].principal; }, 2)(signer) },
+  { id: 'null-authority', layer: 'format', name: 'blank the authority behind an L2 record, re-seal', applies: (run) => run.records[0].trust_level === 'L2', expect: ['P:authority'], apply: (run, signer) => sealed(run, (c) => { c.records[2].principal = { ...c.records[2].principal, authority_ref: null }; }, 2)(signer) },
+  { id: 'late-denial', layer: 'format', name: 'record a refusal after the fact, re-seal', applies: (run) => run.decision === 'reject', expect: ['H:phase'], apply: (run, signer) => sealed(run, (c) => { c.records[decisionAt(c)].record_phase = 'post_execution'; }, 3)(signer) },
+  { id: 'repeat-id', layer: 'format', name: 'reuse a record_id, re-seal', applies: () => true, expect: ['U:id'], apply: (run, signer) => sealed(run, (c) => { c.records[2].record_id = c.records[1].record_id; }, 2)(signer) },
+  { id: 'flip-decision', layer: 'truth', name: 'write an approval and a payment the rule does not allow, all fields consistent, re-seal', applies: (run) => run.decision !== 'approve', expect: ['R:mismatch'],
+    apply: (run, signer) => sealed(run, (c) => {
+      const i = decisionAt(c), ids = idStream(`${run.seed}/forged`), d = c.records[i].action_detail, fresh = (src, detail) => ({ ...copy(src), record_id: ids(), timestamp: c.records[i].timestamp, nonce: ids().replace(/-/g, ''), action_detail: detail, record_phase: 'post_execution', outcome: 'success' });
+      d.decision_type = 'approve'; d.output_digest = digestOf({ decision: 'approve', rule: 'forged' }); c.records[i].outcome = 'success';
+      const pay = fresh(c.records[1], { tool_name: 'payment_transfer', parameters_hash: tapePut(c.tape, run.request), authorization_record_id: c.records[i].record_id });
+      const resp = fresh(c.records[2], { tool_name: 'payment_transfer', response_hash: tapePut(c.tape, { kind: 'payment_receipt', status: 'settled', ref: 'made-up-00000' }), parent_call_id: pay.record_id });
+      c.records.splice(i + 1, 0, pay, resp);
+    }, 3)(signer) },
+  { id: 'half-rewrite', layer: 'truth', name: 'claim a different rule fired and not the decision, re-seal', applies: () => true, expect: ['R:mismatch'],
+    apply: (run, signer) => sealed(run, (c) => { const d = c.records[decisionAt(c)].action_detail; d.output_digest = digestOf({ decision: d.decision_type, rule: 'forged' }); }, 3)(signer) },
+  { id: 'approve-then-bigger', layer: 'truth', name: 'run a bigger payment than the one approved, re-seal', applies: (run) => run.decision === 'approve', expect: ['K:swap'],
+    apply: (run, signer) => sealed(run, (c) => { const i = at(c, (r) => r.action_detail.tool_name === 'payment_transfer' && r.action_type === 'tool_call'); c.records[i].action_detail.parameters_hash = tapePut(c.tape, { ...run.request, amount_minor: run.request.amount_minor * 10 }); }, 3)(signer) },
+  { id: 'ungrounded', layer: 'truth', name: 'decide on evidence the log never recorded, re-seal', applies: () => true, expect: ['R:ungrounded'],
+    apply: (run, signer) => sealed(run, (c) => {
+      const i = decisionAt(c), fake = tapePut(c.tape, { kind: 'sanctions', result: 'clear', list_version: '2026-12-01', subject: 'invented' });
+      c.records[i].input_hash = tapePut(c.tape, { request: run.request, evidence_refs: [fake] });
+    }, 3)(signer) },
+  { id: 'coordinated-rewrite', layer: 'limit', name: 'rewrite the evidence, the decision and the chain together, re-seal', applies: (run) => run.rule === 'R1-sanctions' && run.request.currency !== 'USD', expect: [],
+    apply: (run, signer) => sealed(run, (c) => {
+      const r1 = at(c, (r) => r.action_type === 'tool_response' && r.action_detail.tool_name === 'sanctions_check'), i = decisionAt(c);
+      const clear = tapePut(c.tape, { kind: 'sanctions', result: 'clear', list_version: '2026-12-01', subject: run.request.beneficiary });
+      c.records[r1].action_detail.response_hash = clear;
+      c.records[i].input_hash = tapePut(c.tape, { request: run.request, evidence_refs: [clear] });
+      const got = decide(POLICY, { request: run.request, evidence: { sanctions: c.tape.items[clear] } }), d = c.records[i].action_detail;
+      d.decision_type = got.decision; d.output_digest = digestOf({ decision: got.decision, rule: got.rule }); c.records[i].outcome = DECISIONS[got.decision];
+    }, 2)(signer) },
+  { id: 'policy-swap', layer: 'limit', name: 'swap in a laxer policy and re-run it, re-seal', applies: (run) => run.decision !== 'approve', expect: [],
+    apply: (run, signer) => sealed(run, (c) => {
+      const i = decisionAt(c), pol = tapePut(c.tape, LAX_POLICY), got = decide(LAX_POLICY, { request: run.request, evidence: { sanctions: c.tape.items[c.tape.items[c.records[i].input_hash].evidence_refs[0]] } }), d = c.records[i].action_detail;
+      d.policy_ref = `sha256:${pol}`; d.decision_type = got.decision; d.output_digest = digestOf({ decision: got.decision, rule: got.rule }); c.records[i].outcome = DECISIONS[got.decision];
+    }, 3)(signer) },
+];
+return { AGENT, RECORDER, POLICY, LAX_POLICY, copyRun, buildRun, reseal, TAMPERS };
+})();
+
+// src/claims.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CLAIMS = (() => {
+// claims.mjs — this build's claims, each a verdict worked out from the recorded run and nothing else. A claim with no run behind it is PENDING (pass: null):
+// never passed, never failed, by default. The bars are written here BEFORE the run, then sealed (node scripts/seal.mjs): the seal freezes this file and CLAIMS.md.
+//
+//   BARS                  every number a bar uses, in one place
+//   CLAIMS                the claims, each with its bar in words and the test that rules on a run
+//   verdicts(run)         → [{ id, name, bar, pass, result }]
+//   receipts(run)         → the page's receipts: [{ was, now, label }], or [] while nothing is measured
+// Pure and total. `run` is data/run.json: { summary, rows, ... } as made by src/run.mjs.
+const get = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+const int = (x) => Number.isInteger(x) && x > -1;
+const n = (x) => (int(x) ? x : 0);
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+
+const BARS = Object.freeze({
+  perDecision: 5,   // each of the three decisions (approve, reject, escalate) must occur at least this many times in the made-up runs, or the run proves nothing about it
+});
+
+const S = (run) => get(run, 'summary') ?? {};
+// the falsifications of one layer: [{ id, applied, caught, named, … }]
+const layer = (run, name) => Object.entries(get(S(run), 'tamper') ?? {}).filter(([, t]) => get(t, 'layer') === name).map(([id, t]) => ({ id, ...t }));
+const all = (xs, f) => xs.every((x) => n(x.applied) > 0 && f(x));
+const tot = (xs, k) => sum(xs.map((x) => n(x[k])));
+const list = (xs) => xs.map((x) => `${x.id} ${n(x.caught)}/${n(x.applied)}`).join(', ');
+
+const CLAIMS = [
+  { id: 'A1', name: 'It emits conformant logs, and re-runs them true',
+    bar: 'every one of the made-up agent runs, written by the recorder, checks clean against the draft with nothing to say (no failure and no warning), ends in a close record that is signed, re-runs to TRUE, and written again from the same seed is byte for byte the same; and the runs hold all three decisions (approve, reject, escalate) at least 5 times each, so the run is not one easy case',
+    test: (run) => {
+      const s = S(run), d = get(s, 'decisions') ?? {}, r = n(get(s, 'runs'));
+      return { pass: n(get(s, 'conformant')) === r && n(get(s, 'trueVerdict')) === r && n(get(s, 'closedProtected')) === r && n(get(s, 'deterministic')) === r && ['approve', 'reject', 'escalate'].every((k) => n(d[k]) >= BARS.perDecision),
+        result: `${n(get(s, 'conformant'))} of ${r} runs checked clean, ${n(get(s, 'trueVerdict'))} re-ran TRUE, ${n(get(s, 'closedProtected'))} ended in a signed close, ${n(get(s, 'deterministic'))} came out the same twice; decisions: ${n(d.approve)} approve, ${n(d.reject)} reject, ${n(d.escalate)} escalate` };
+    } },
+  { id: 'A2', name: 'A hash chain and a signature catch edits',
+    bar: 'every edit, deletion, insertion, reorder, edit of the close record and damaged signature, made without the recorder\'s key, is caught as TAMPERED, and by the check named for it in advance (the chain check for the first four, the signature check for the last two), every time',
+    test: (run) => { const t = layer(run, 'chain'); return { pass: t.length === 6 && all(t, (x) => x.caught === x.applied && x.named === x.applied), result: `caught as tampered, by the named check: ${list(t)}` }; } },
+  { id: 'A3', name: 'The format rules catch a log that is not the format',
+    bar: 'a log changed by someone who holds the key (so its chain and every signature are good again) and that then breaks a rule of the draft (a timestamp moved back, the principal removed, the authority behind an L2 record blanked, a refusal written after the fact, a record id used twice) is caught as NONCONFORMANT, by the check named for it in advance, every time',
+    test: (run) => { const t = layer(run, 'format'); return { pass: t.length === 5 && all(t, (x) => x.caught === x.applied && x.named === x.applied), result: `caught as not the format, by the named check: ${list(t)}` }; } },
+  { id: 'A4', name: 'Re-running catches what the chain cannot',
+    bar: 'a log changed by someone who holds the key, whose rules all still hold and whose chain and every signature are good (so the conformance check alone accepts it), but which says a decision, a payment or an evidence trail that the recorded policy and the recorded inputs do not give (a different decision written in, a part of it rewritten, a bigger payment than the one approved, a decision on evidence the log never held), is accepted by the conformance check alone every time, and caught by re-running as NOT-TRUE, by the finding named for it in advance, every time',
+    test: (run) => { const t = layer(run, 'truth'); return { pass: t.length === 4 && all(t, (x) => x.caught === x.applied && x.named === x.applied && x.chainOnlyAccepted === x.applied), result: `of ${tot(t, 'applied')} falsified logs the conformance check alone accepted ${tot(t, 'chainOnlyAccepted')}; re-running caught ${tot(t, 'caught')}, by the named finding ${tot(t, 'named')} (${list(t)})` }; } },
+  { id: 'A5', name: 'The honest limit: a coordinated rewrite is caught only by an anchor or a pin',
+    bar: 'a log rewritten end to end by someone who holds the key (the evidence, the decision, the chain, the signatures, all agreeing) is NOT caught by checking and re-running alone, and that is reported as measured; it is caught every time once the chain head was anchored outside the writer\'s reach, and a swap to a laxer policy is caught every time once the policies that may be used are pinned',
+    test: (run) => { const t = layer(run, 'limit'), swap = t.find((x) => x.id === 'policy-swap') ?? {}; return { pass: t.length === 2 && all(t, (x) => x.withAnchorCaught === x.applied) && n(swap.withPinCaught) === n(swap.applied), result: `${tot(t, 'applied')} coordinated rewrites: ${tot(t, 'passedUnanchored')} passed as TRUE with no anchor (the limit, measured); ${tot(t, 'withAnchorCaught')} caught with the head anchored; of ${n(swap.applied)} policy swaps, ${n(swap.withPinCaught)} caught with the policy pinned` }; } },
+  { id: 'A6', name: 'A cut tail is never called complete',
+    bar: 'a log with its close and its last record cut off is never reported as closed or complete (it is reported as inconclusive), every time, and is caught as TAMPERED every time once the chain head was anchored',
+    test: (run) => { const t = get(S(run), 'truncation') ?? {}; return { pass: n(t.tried) > 0 && n(t.neverComplete) === n(t.tried) && n(t.inconclusive) === n(t.tried) && n(t.anchorCaught) === n(t.tried), result: `${n(t.tried)} cut tails: ${n(t.inconclusive)} reported inconclusive, ${n(t.neverComplete)} never reported complete, ${n(t.anchorCaught)} caught with the head anchored` }; } },
+  { id: 'A7', name: 'A model decision is called reproducible only on a closed closure',
+    bar: 'a decision that claims to be reproducible (draft section 13) is refused as NOT-TRUE, naming the missing piece, whichever one of the six pieces of its closure (weights, tokenizer, chat template, engine build, decoding configuration, environment) is missing, every time; with the closure whole and a runner supplied, the decision is re-run and matches every time; with the output altered it is refused every time; a decision that does not say how it can be re-run is held as UNPROVEN every time',
+    test: (run) => { const m = get(S(run), 'model') ?? {}, r = n(get(S(run), 'runs')); return { pass: n(m.claims) > 0 && m.caught === m.claims && m.named === m.claims && m.honestRederived === m.honest && m.alteredCaught === m.altered && n(m.honest) > 0 && n(m.altered) > 0 && m.undeclaredHeld === r,
+      result: `${n(m.caught)} of ${n(m.claims)} open closures refused (${n(m.named)} naming the missing piece); ${n(m.honestRederived)} of ${n(m.honest)} whole closures re-run to the recorded digest; ${n(m.alteredCaught)} of ${n(m.altered)} altered outputs refused; ${n(m.undeclaredHeld)} of ${r} undeclared decisions held as unproven` }; } },
+  { id: 'D1', name: 'The draft\'s own worked example is a usable test vector',
+    bar: 'a log made from the shapes of the worked example in the draft\'s Appendix A (a session_id that is not a UUID, hash values cut short with an ellipsis) passes the conformance check, so that the draft\'s example can serve as a test vector for a verifier',
+    test: (run) => { const d = get(S(run), 'draftExample') ?? {}; return { pass: n(d.checked) > 0 && d.verdict === 'pass', result: `the check says ${d.verdict ?? 'nothing'} for a log of ${n(d.checked)} records with those shapes: ${n(d.sessionIdNotUuid)} records with a session_id that is not a UUID, ${n(d.hashCutShort)} with a prev_hash that is not 64 hex characters` }; } },
+];
+
+const whole = (run) => int(get(S(run), 'runs')) && n(get(S(run), 'runs')) > 0 && typeof get(S(run), 'tamper') === 'object' && get(S(run), 'tamper') !== null;
+
+function verdicts(run) {
+  return CLAIMS.map((c) => {
+    const r = whole(run) ? c.test(run) : { pass: null, result: 'the run has not been made' };
+    return { id: c.id, name: c.name, bar: c.bar, pass: r.pass, result: r.result };
+  });
+}
+
+function receipts(run) {
+  if (!whole(run)) return [];
+  const truth = layer(run, 'truth'), limit = layer(run, 'limit'), s = S(run);
+  return [
+    { was: String(tot(truth, 'chainOnlyAccepted')), now: String(tot(truth, 'caught')), label: `of ${tot(truth, 'applied')} falsified logs whose chain and signatures all held: accepted by the conformance check alone, then caught by re-running` },
+    { was: String(tot(limit, 'applied') - tot(limit, 'passedUnanchored')), now: String(tot(limit, 'withAnchorCaught')), label: `of ${tot(limit, 'applied')} coordinated rewrites: caught with nothing anchored, then with the head anchored` },
+    { was: String(n(get(get(s, 'draftExample'), 'checked')) > 0 && get(get(s, 'draftExample'), 'verdict') === 'pass' ? 1 : 0), now: String(n(get(s, 'conformant'))), label: `the draft's own example passes the check (0 is no), then of ${n(get(s, 'runs'))} logs the recorder wrote, that check clean` },
+  ];
+}
+return { BARS, CLAIMS, verdicts, receipts };
+})();
+
+// src/cost.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const COST = (() => {
+// cost.mjs — the arithmetic behind "your numbers": what it costs you today to evidence an agent's decisions to an auditor or a regulator (pulling the log, sampling,
+// rebuilding what happened, arguing about whether the log is true), against what it costs with a log that checks itself against the standard and re-runs its own
+// decisions. Every input is the buyer's own: this file has no figure of its own and guesses none.
+//
+//   workOut({ requests, hoursNow, hoursWith, rate, annual })
+//     → { ok: false, why }                      when an input is missing, not a number, or negative
+//     → { ok: true, today, withIt, saved, net, perRequest, breakEven, says }
+//        today       = requests × hoursNow × rate           (what evidencing costs you each year now)
+//        withIt      = requests × hoursWith × rate
+//        saved       = today − withIt
+//        net         = saved − annual                        (after what you would pay to run and support it)
+//        perRequest  = (hoursNow − hoursWith) × rate         (what one request saves)
+//        breakEven   = requests per year at which saved = annual, or null when one request saves nothing
+// Pure and total: it never throws, whatever it is given.
+const num = (x) => (typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? Number(x) : NaN);
+const LABEL = { requests: 'requests per year', hoursNow: 'hours to evidence one today', hoursWith: 'hours with a log that checks itself', rate: 'cost of one staff hour', annual: 'yearly cost to run it' };
+const money = (n) => `${n < 0 ? '-' : ''}${Math.round(Math.abs(n)).toLocaleString('en-GB')}`;
+
+function workOut(i) {
+  const v = { requests: num(i?.requests), hoursNow: num(i?.hoursNow), hoursWith: num(i?.hoursWith), rate: num(i?.rate), annual: num(i?.annual) };
+  const bad = Object.keys(v).filter((k) => !(Number.isFinite(v[k]) && v[k] >= 0));
+  if (bad.length > 0) return { ok: false, why: `Give a number, zero or more, for: ${bad.map((x) => LABEL[x]).join('; ')}.` };
+  const today = v.requests * v.hoursNow * v.rate, withIt = v.requests * v.hoursWith * v.rate, saved = today - withIt, net = saved - v.annual, perRequest = (v.hoursNow - v.hoursWith) * v.rate;
+  const breakEven = perRequest > 0 ? v.annual / perRequest : null;
+  const says = `Today, evidencing ${v.requests} requests a year costs you ${money(today)}; with a log that checks and re-runs itself, on your estimate, ${money(withIt)}: a difference of ${money(saved)} a year. After the ${money(v.annual)} a year you would pay to run it, ${net >= 0 ? `you are ${money(net)} ahead` : `you are ${money(-net)} behind`}. `
+    + (breakEven === null ? 'On your hours, one request saves nothing, so there is no break-even.' : `One request saves ${money(perRequest)}, so it pays for itself at ${Math.round(breakEven * 10) / 10} requests a year.`);
+  return { ok: true, today, withIt, saved, net, perRequest, breakEven, says };
+}
+return { workOut };
+})();
+
+// app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
+// Every number it writes is worked out here from data/run.json by src/claims.mjs. With no run, it says "sealing now".
+// Nothing a visitor pastes is ever sent anywhere: the only requests this page makes are for its own data files.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { run: null, gates: null, verdicts: [], crystal: null, honest: new Map() };
+const LAYERS = { chain: 'The chain and the signatures catch these on their own', format: 'The format rules catch these', truth: 'Only re-running catches these', limit: 'The honest limit: only an anchor or a pin catches these' };
+const NAMES = Object.fromEntries(SCENARIO.TAMPERS.map((t) => [t.id, t.name]));
+const COLOURS = { TRUE: 'ok', 'NOT-TRUE': 'no', TAMPERED: 'no', NONCONFORMANT: 'no', INDETERMINATE: 'mid', UNPROVEN: 'mid' };
+const SAYS = {
+  TRUE: 'conformant, and every decision ran again to the result in the log',
+  'NOT-TRUE': 'a decision, a payment or an evidence trail does not re-run to what the log says',
+  TAMPERED: 'a hash, a signature, a batch or the anchored head does not match: the log was changed',
+  NONCONFORMANT: 'the log breaks a rule of the draft',
+  INDETERMINATE: 'a number outside the draft\'s numeric profile means the hash cannot be called verified',
+  UNPROVEN: 'nothing was shown false, but not every decision could be re-run',
+};
+
+function render() {
+  S.verdicts = CLAIMS.verdicts(S.run);
+  const rc = CLAIMS.receipts(S.run);
+  $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}<details class="bar"><summary>the result, and the bar fixed before the run</summary><span>${esc(v.result)}</span><span>The bar: ${esc(CLAIMS.CLAIMS.find((c) => c.id === v.id).bar)}</span></details></div></div>`).join('');
+  const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+  $('matrix').innerHTML = S.run ? matrix(S.run.summary) : SEALING;
+  $('gates').innerHTML = gates(S.gates);
+}
+function matrix(s) {
+  const by = (l) => Object.entries(s.tamper).filter(([, t]) => t.layer === l);
+  const rows = (l) => by(l).map(([id, t]) => l === 'limit'
+    ? `<tr><td>${esc(NAMES[id] ?? id)}</td><td>${t.applied}</td><td>${t.passedUnanchored}</td><td>${t.withAnchorCaught}</td><td>${id === 'policy-swap' ? t.withPinCaught : 'n/a'}</td></tr>`
+    : `<tr><td>${esc(NAMES[id] ?? id)}</td><td>${t.applied}</td><td>${t.caught}</td><td>${t.named}</td>${l === 'truth' ? `<td>${t.chainOnlyAccepted}</td>` : ''}</tr>`).join('');
+  const head = (l) => (l === 'limit' ? '<tr><th>Falsification</th><th>Tried</th><th>Passed as TRUE, nothing anchored</th><th>Caught, head anchored</th><th>Caught, policy pinned</th></tr>'
+    : `<tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th>${l === 'truth' ? '<th>Accepted by the conformance check alone</th>' : ''}</tr>`);
+  return ['chain', 'format', 'truth', 'limit'].map((l) => `<h4 style="margin:22px 0 4px;color:var(--ink)">${esc(LAYERS[l])}</h4><table class="mtab">${head(l)}${rows(l)}</table>`).join('')
+    + `<p class="muted">${s.runs} made-up runs, every falsification applied to every run it fits. The record of every case is in <a href="data/run.json">data/run.json</a>.</p>`;
+}
+function gates(g) {
+  if (!g || !g.files) return SEALING;
+  return `<div class="win reveal"><div class="n">${g.killed} / ${g.total}</div><div class="lab">planted bugs caught across ${Object.keys(g.files).length} gated files, none excused</div><a class="src" href="data/gates.json">receipt: the gate record ↗</a></div>`;
+}
+function rejudge() {
+  const again = CLAIMS.verdicts(S.run);
+  $('rejudgeOut').innerHTML = S.run ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'pending'}`).join(', ')}` : 'There is no recorded run yet: every claim is pending.';
+}
+
+// ── signatures, checked with the browser's own cryptography ─────────────────────────────────────────────────────────
+async function verifyJobs(jobs) {
+  const out = [];
+  for (const j of jobs) {
+    if (!j.jwk || !j.kidOk || !j.signature || !j.digest) continue;           // not checked here: the kernel says so
+    try {
+      if (j.alg === 'Ed25519') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'Ed25519' }, false, ['verify']); out.push({ at: j.at, ok: await crypto.subtle.verify('Ed25519', k, j.signature, j.digest) }); }
+      else if (j.alg === 'ES256') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); out.push({ at: j.at, ok: await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.canonical) }); }
+    } catch { /* this browser cannot check that algorithm: it stays "not checked", never "pass" */ }
+  }
+  return out;
+}
+async function proveAll({ records, tape, keys, head, tools, pins }) {
+  const sigResults = await verifyJobs(AAT.signatureJobs(records, keys));
+  const opts = { keys, sigResults, ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(pins ? { pinnedPolicies: pins } : {}) };
+  return { result: AAT.prove(records, tape, opts), sigResults };
+}
+const GLYPH = { fail: '<span class="cross">✕</span>', warn: '<span class="warnc">!</span>', info: '<span class="muted">·</span>', indeterminate: '<span class="warnc">?</span>' };
+function findings(list, max = 14) {
+  if (list.length === 0) return '<p class="muted">Nothing to report.</p>';
+  const rank = { fail: 0, indeterminate: 1, warn: 2, info: 3 }, sorted = [...list].sort((a, b) => rank[a.sev] - rank[b.sev]);
+  return `<table class="mtab"><tr><th></th><th>Finding</th><th>Record</th><th>Draft</th><th>What</th></tr>${sorted.slice(0, max).map((f) => `<tr><td>${GLYPH[f.sev]}</td><td><code>${esc(f.id)}</code></td><td>${f.at === null ? '—' : f.at}</td><td>${esc(f.rule)}</td><td>${esc(f.msg)}</td></tr>`).join('')}</table>${sorted.length > max ? `<p class="muted">and ${sorted.length - max} more</p>` : ''}`;
+}
+function badge(v) { return `<span class="verdict ${COLOURS[v] ?? 'mid'}">${esc(v)}</span> <span class="muted">${esc(SAYS[v] ?? '')}</span>`; }
+function decisionsTable(re) {
+  if (re.decisions.length === 0) return '<p class="muted">No decision records to re-run.</p>';
+  return `<table class="mtab"><tr><th>Record</th><th>Log says</th><th>Re-run says</th><th>Result</th></tr>${re.decisions.map((d) => `<tr><td>${d.at}</td><td>${esc(d.claimed)}</td><td>${esc(d.derived ?? '—')}${d.rule ? ` <span class="muted">(${esc(d.rule)})</span>` : ''}</td><td>${d.status === 'rederived' ? '<span class="tick">re-derived</span>' : `<span class="${d.status === 'unverifiable' ? 'warnc' : 'cross'}">${esc(d.status)}</span>`}</td></tr>`).join('')}</table>`;
+}
+function mappingTable(recs, check) {
+  const m = AAT.mapping(recs, check), word = { evidenced: '<span class="tick">evidenced</span>', partial: '<span class="warnc">partial</span>', 'not-evidenced': '<span class="cross">not evidenced</span>', 'not-assessable': '<span class="muted">not assessable from a log</span>' };
+  return `<table class="mtab"><tr><th>Framework</th><th>Clause</th><th>This log</th><th>Why</th></tr>${m.map((x) => `<tr><td>${esc(x.framework)}</td><td>${esc(x.clause)}</td><td>${word[x.status]}</td><td>${esc(x.note)}</td></tr>`).join('')}</table><p class="muted">Informative. Not a compliance assessment. SOC 2 and ISO/IEC 42001 references are as the draft gives them, not checked against the standards.</p>`;
+}
+function report(records, p, sigResults) {
+  const c = p.check, re = p.reprove, sigs = A_count(c, 'G:unchecked'), checked = sigResults.filter((r) => r.ok === true).length;
+  return `${badge(p.verdict)}<br>${records.length} records · conformance: ${c.verdict} · re-run: ${re.verdict} · ${checked} signature${checked === 1 ? '' : 's'} checked${sigs ? `, ${sigs} not checked` : ''} · tail: ${esc(c.completeness.tail ?? 'unknown')}${c.completeness.closeProtected ? ', close signed or anchored' : ''}`
+    + `<h4 style="margin:16px 0 4px;color:var(--ink)">Decisions, re-run</h4>${decisionsTable(re)}<h4 style="margin:16px 0 4px;color:var(--ink)">Findings</h4>${findings([...c.findings, ...re.findings])}`
+    + `<details class="honest"><summary>Mapped to Article 12, SOC 2 and ISO/IEC 42001</summary><div class="in">${mappingTable(records, c)}</div></details>`;
+}
+const A_count = (c, id) => c.findings.filter((f) => f.id === id).length;
+
+// ── the three glasses ───────────────────────────────────────────────────────────────────────────────────────────────
+async function loadSample() { if (!S.sample) S.sample = await getJSON('data/sample.json'); return S.sample; }
+async function verifySample() {
+  $('sampleOut').innerHTML = 'Checking…';
+  const s = await loadSample();
+  if (!s) { $('sampleOut').innerHTML = 'The sample could not be read.'; return; }
+  const { result, sigResults } = await proveAll({ records: s.records, tape: s.tape, keys: s.keys, head: s.head, tools: s.tools, pins: s.pins });
+  $('sampleOut').innerHTML = report(s.records, result, sigResults);
+}
+async function loadOwn() {
+  const s = await loadSample();
+  if (!s) { $('ownOut').innerHTML = 'The sample could not be read.'; return; }
+  $('ownLog').value = AAT.toJsonl(s.records); $('ownTape').value = JSON.stringify(s.tape); $('ownKeys').value = JSON.stringify(s.keys); $('ownHead').value = s.head; $('ownTools').value = s.tools.join(', ');
+  $('ownOut').innerHTML = 'The sample is in the boxes. Change something, or press "Check and re-run".';
+}
+async function checkOwn() {
+  const parse = (id, what) => { const t = String($(id).value ?? '').trim(); if (!t) return { ok: true, value: null }; try { return { ok: true, value: JSON.parse(t) }; } catch { return { ok: false, why: `${what} is not valid JSON` }; } };
+  const log = AAT.parseJsonl($('ownLog').value);
+  if (log.records.length === 0) { $('ownOut').innerHTML = log.errors.length ? `The log has lines that are not JSON (line ${log.errors[0].line}).` : 'Paste a log first, one JSON record per line.'; return; }
+  const tape = parse('ownTape', 'The tape'), keys = parse('ownKeys', 'The keys');
+  if (!tape.ok || !keys.ok) { $('ownOut').innerHTML = esc(tape.why ?? keys.why); return; }
+  const head = String($('ownHead').value ?? '').trim().toLowerCase(), tools = String($('ownTools').value ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (head && !/^[0-9a-f]{64}$/.test(head)) { $('ownOut').innerHTML = 'The anchored head must be 64 lowercase hex characters.'; return; }
+  const { result, sigResults } = await proveAll({ records: log.records, tape: tape.value ?? AAT.newTape(), keys: keys.value ?? {}, head, tools, pins: null });
+  $('ownOut').innerHTML = (log.errors.length ? `<p class="warnc">${log.errors.length} line${log.errors.length === 1 ? '' : 's'} could not be read and ${log.errors.length === 1 ? 'was' : 'were'} left out.</p>` : '') + report(log.records, result, sigResults);
+}
+
+// the break-it glass: an unsigned, self-recorded log, so that an "insider" has no key to hold, only a chain to rebuild
+function honestLogs() {
+  if (S.honest.size) return S.honest;
+  const want = { approve: (r) => r.decision === 'approve', reject: (r) => r.rule === 'R1-sanctions' && r.request.currency !== 'USD', escalate: (r) => r.decision === 'escalate' };
+  for (const [k, f] of Object.entries(want)) for (let i = 0; i < 400; i++) { const r = SCENARIO.buildRun(`page-${i}`, null, 'L1'); if (f(r)) { S.honest.set(k, r); break; } }
+  return S.honest;
+}
+const KINDS = { approve: 'A payment approved and made', reject: 'A payment refused: a sanctions hit', escalate: 'A payment sent to a human: over the limit' };
+function fillForgeries() {
+  const run = honestLogs().get($('forgeSeed').value), cur = $('forgery').value;
+  const list = SCENARIO.TAMPERS.filter((t) => t.applies(run));
+  $('forgery').innerHTML = list.map((t) => `<option value="${t.id}">${esc(t.name)} [${t.layer}]</option>`).join('');
+  if (list.some((t) => t.id === cur)) $('forgery').value = cur;
+}
+async function breakIt() {
+  const run = honestLogs().get($('forgeSeed').value), t = SCENARIO.TAMPERS.find((x) => x.id === $('forgery').value);
+  if (!run || !t) { $('breakOut').innerHTML = 'Pick a log and a falsification.'; return; }
+  const head = AAT.recordHash(run.records.at(-1)), pin = `sha256:${AAT.digestOf(SCENARIO.POLICY)}`, tools = ['payment_transfer'];
+  const x = t.apply(run, null), anchored = $('anchorOn').checked === true, pinned = $('pinOn').checked === true;
+  const honest = AAT.prove(run.records, run.tape, { gatedTools: tools, ...(pinned ? { pinnedPolicies: [pin] } : {}) });
+  const chainOnly = AAT.checkLog(x.records, {});
+  const p = AAT.prove(x.records, x.tape, { gatedTools: tools, ...(anchored ? { anchor: { head } } : {}), ...(pinned ? { pinnedPolicies: [pin] } : {}) });
+  const why = { chain: 'The hash chain caught this on its own: it is an edit made without the means to rebuild the chain.',
+    format: 'The insider rebuilt the chain, so the hashes held, but the log now breaks a rule of the draft.',
+    truth: 'The insider rebuilt the chain and kept every rule. The conformance check alone accepted it. Re-running the decision caught it.',
+    limit: p.verdict === 'TRUE' ? 'This got through. The evidence, the decision and the chain were all rewritten to agree, and nothing inside the log can tell. Tick "anchored" or "pinned" and press again.' : 'Something outside the log held a copy: the anchored head, or the pinned list of policies. That is what caught it.' }[t.layer];
+  $('breakOut').innerHTML = `<p><b>Honest log:</b> ${badge(honest.verdict)}</p><p><b>Falsification:</b> ${esc(t.name)}</p><p><b>Conformance check alone:</b> ${chainOnly.verdict === 'pass' ? '<span class="verdict mid">ACCEPTED</span> every hash, rule and field holds' : `<span class="verdict no">REFUSED</span> ${esc(chainOnly.findings.find((f) => f.sev === 'fail')?.msg ?? '')}`}</p><p><b>With the re-run:</b> ${badge(p.verdict)}</p><p>${esc(why)}</p>${findings([...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail'), 5)}`;
+}
+function calc() {
+  const v = (id) => $(id).value;
+  const r = COST.workOut({ requests: v('cRequests'), hoursNow: v('cHoursNow'), hoursWith: v('cHoursWith'), rate: v('cRate'), annual: v('cAnnual') });
+  $('cOut').innerHTML = esc(r.ok ? r.says : r.why);
+}
+const ready = (async () => {
+  const published = await getJSON('data/published.json');
+  S.run = published && published.run ? await getJSON('data/run.json') : null;   // asked for only when it is on file
+  S.gates = await getJSON('data/gates.json');
+  render();
+  $('forgeSeed').innerHTML = Object.entries(KINDS).map(([k, label]) => `<option value="${k}">${esc(label)}</option>`).join('');
+  $('verifySample').addEventListener('click', verifySample);
+  $('loadSample').addEventListener('click', loadOwn);
+  $('checkOwn').addEventListener('click', checkOwn);
+  $('breakIt').addEventListener('click', breakIt);
+  $('forgeSeed').addEventListener('change', fillForgeries);
+  $('cCalc').addEventListener('click', calc);
+  $('rejudge').addEventListener('click', rejudge);
+  try { honestLogs(); fillForgeries(); } catch { /* the page still reads without the playground */ }
+  S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  HOUSE.reveal(document); HOUSE.light(document);
+})();
+window.__build = { ready, S, render, rejudge };
+</script>
+</body>
+</html>

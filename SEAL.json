@@ -1,0 +1,12 @@
+{
+ "v": "agent-audit-conformance-seal/1",
+ "note": "every file that can change a result, frozen before the sealed run",
+ "files": {
+  "src/aat.mjs": "c08a9ba12f2a11b0457bb794951b9ce6fc970630a3c33e75a1b078a9387b7156",
+  "src/claims.mjs": "a0cec4146ca0307bd2ea3c67f719a5b1be53b459c9f0865df203f1ecfff8afb7",
+  "src/cost.mjs": "b519bd79108b78f2d8d15e4645b361e9c6048e602830ac454259247a38aa6980",
+  "src/run.mjs": "f8c753b47b3df0c9ff387839237ab609f0bf165c33bb9b6e96b62f15243a6d6e",
+  "src/scenario.mjs": "4577a4ee186c85ed4a6eb5ce8b7d36257d673a4b95f93c49c9908ba7dc1d584c",
+  "CLAIMS.md": "fbe5c8dd11d462a7b2579661359db174d5775ead44ad8c7579278ee80c0bc6d9"
+ }
+}

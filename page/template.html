@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Audit Trail: conformance and re-prover</title>
+<meta name="description" content="Checks your AI agent's audit log against the IETF agent-audit-trail draft, then re-runs the recorded decisions to prove the log is true, not just unedited. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/*HOUSE_CSS*/
+details.honest .in h3{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:22px 0 8px}
+details.honest .in ol,details.honest .in ul{margin:0 0 10px;padding-left:20px}details.honest .in li{margin:0 0 6px}
+details.honest .in table,.mtab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+details.honest .in th,details.honest .in td,.mtab th,.mtab td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line2);padding:8px 8px 8px 0}
+details.honest .in th,.mtab th{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.steps{counter-reset:s;list-style:none;margin:30px 0 0;padding:0;max-width:760px}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 54px;border-bottom:1px solid var(--line2);color:var(--soft);font-size:15px;line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);font:600 14px/32px var(--mono);text-align:center}
+.steps li b{color:var(--ink)}
+.diagram{display:block;width:100%;max-width:960px;height:auto;margin:30px auto 0}
+.glass .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;min-height:24px;overflow-x:auto}
+.glass .row{flex-wrap:wrap;gap:10px}
+.glass select,.glass textarea,.calc input{background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:500 12.5px/1.4 var(--mono)}
+.glass textarea{width:100%}
+.glass label.lab{display:block;margin:12px 0 4px;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.glass label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--soft);font-size:13px}
+.tick{color:var(--cyan)}.cross{color:var(--red)}.warnc{color:var(--gold)}
+.verdict{display:inline-block;font:700 13px/1 var(--mono);letter-spacing:.1em;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}
+.verdict.ok{color:var(--cyan);border-color:var(--cyan)}.verdict.no{color:var(--red);border-color:var(--red)}.verdict.mid{color:var(--gold);border-color:var(--gold)}
+.calc{display:grid;grid-template-columns:2fr 1fr;gap:6px 10px;font-size:13px;align-items:center;margin:8px 0 12px}
+.calc input{width:100%}
+.muted{color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.jump a{color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line)}.jump a:hover{color:var(--cyan);border-color:var(--cyan)}
+.sector{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:34px}
+.srow details.bar{margin-top:8px}.srow details.bar summary{cursor:pointer;color:var(--muted);font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}.srow details.bar span{display:block;margin-top:6px;color:var(--soft);font-size:13px;line-height:1.5}
+details.honest .in{overflow-x:auto}
+.btn{max-width:100%;white-space:normal;text-align:center}
+@media(max-width:720px){.hero{padding-bottom:110px}.jump{gap:8px 14px;font-size:11px}.calc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed. Point at a face to read its claim."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Agent Audit Trail</p>
+    <h1>A log nobody edited can still be wrong. <em>Run it again.</em></h1>
+    <p class="sub">The industry is agreeing a standard for tamper-evident logs of AI agents. This checks your log against that standard, then re-runs the recorded decisions to see whether the log is true.</p>
+    <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Check a log now</a></div>
+    <nav class="jump" aria-label="Sections of this page"><a href="#what">What it is</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#whitepaper">White paper</a><a href="#brochure">Brochure</a><a href="#walk">Buyer walk-through</a><a href="#draft">The draft</a></nav>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+</header>
+
+<main id="main">
+<section class="pad" id="what">
+  <div class="wrap">
+    <p class="kline reveal">What it is</p>
+    <h2 class="claim reveal">A hash chain shows a log was not edited. <b>It cannot show the log is true.</b></h2>
+    <p class="lede reveal">An agent pays a supplier. Its log says a policy approved it. Someone with access rewrites the log, rebuilds the chain and signs it again. Everything checks. The log is false.</p>
+    <p class="lede reveal">This reads the log against the draft standard, then does what a chain cannot: runs the recorded decision again, on the recorded policy and inputs. A different answer means the log is not true.</p>
+    <p class="lede reveal"><b>In plain words:</b> a spell-checker for agent logs that also does the sums again. It runs in your browser.</p>
+    <div class="acts" style="margin-top:44px">
+      <div class="act reveal"><span class="num">CHECK</span><h3>Is it the standard?</h3><p>Fields, canonical form, the hash chain, signatures, batches, the closing record.</p></div>
+      <div class="act reveal"><span class="num">RE-RUN</span><h3>Is it true?</h3><p>Each decision is run again. Each payment is matched to the decision that approved it.</p></div>
+      <div class="act reveal"><span class="num">SAY</span><h3>What a pass is worth.</h3><p>One verdict with its reason, and the one rewrite that still gets through.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">One sealed run on made-up logs. <b>Every number can be made again.</b></h2>
+    <div class="stats" id="receipts">Sealing now.</div>
+    <p class="lede reveal">Everything in the run is invented. It is seeded and signed with a published demo key, so anyone can make it again.</p>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <details class="honest reveal" id="d1why"><summary>Why D1 is red, and what it means for the draft</summary><div class="in">
+      <p><b>D1 asked whether the draft's own worked example could serve as a test vector.</b> It cannot. In the draft's Appendix A the session identifier is not a UUID although the format requires one, and the hash values are cut short with an ellipsis, so no verifier can recompute them. The red stays.</p>
+      <p><b>This is a finding about the draft, not about this tool.</b> The draft is at revision 12 and is still changing. A worked example with full values would let every implementation test against the same bytes. <a href="#draft">The other places the draft is silent are listed here.</a></p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="start">
+  <div class="wrap">
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Six steps in this tab. <b>Nothing to install.</b></h2>
+    <ol class="steps reveal">
+      <li><b>Press "Check the sample log".</b> A signed log of a made-up bank payment. Your browser checks every signature and rule.</li>
+      <li><b>Read the verdict.</b> TRUE means conformant, and every decision ran again to the result in the log.</li>
+      <li><b>Go to "Break it".</b> Pick a falsification and see what each check says.</li>
+      <li><b>Pick the coordinated rewrite</b> and tick "anchored". It is the one rewrite that gets through, and what catches it.</li>
+      <li><b>Paste your own log</b>, one JSON record a line. Add the tape of inputs to re-run decisions.</li>
+      <li><b>Open "Your numbers"</b> in the brochure and put in your own hours.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Check a log.</span></h2>
+    <p class="sub2 reveal">This runs the same code the sealed run used. Nothing leaves your device.</p>
+    <div class="glass reveal" style="text-align:left"><h3>1 · Check the sample log</h3>
+      <p class="muted">Seven records: start, sanctions check, decision, payment, close. Signatures are checked by your browser.</p>
+      <div class="row"><button id="verifySample" class="btn primary" type="button">Check the sample log</button></div>
+      <div class="out" id="sampleOut" aria-live="polite">Press the button.</div>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>2 · Break it</h3>
+      <p class="muted">A fresh unsigned log is falsified the way you choose, then checked.</p>
+      <label class="lab" for="forgeSeed">The honest log</label>
+      <select id="forgeSeed"></select>
+      <label class="lab" for="forgery">The falsification</label>
+      <select id="forgery"></select>
+      <div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="anchorOn"> I anchored the chain head outside the writer's reach</label><label class="chk"><input type="checkbox" id="pinOn"> I pinned the policies that may be used</label></div>
+      <div class="row" style="margin-top:12px"><button id="breakIt" class="btn primary" type="button">Falsify it and check</button></div>
+      <div class="out" id="breakOut" aria-live="polite">Pick a falsification and press the button.</div>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>3 · Check your own log</h3>
+      <label class="lab" for="ownLog">The log: one JSON record per line (JSONL)</label>
+      <textarea id="ownLog" rows="6" spellcheck="false" aria-label="The log, one JSON record per line"></textarea>
+      <label class="lab" for="ownTape">The tape: what the hashes stand for (optional, needed to re-run decisions)</label>
+      <textarea id="ownTape" rows="3" spellcheck="false" aria-label="The tape, JSON"></textarea>
+      <label class="lab" for="ownKeys">Public keys by signer_kid (optional, JSON of JWKs; needed to check signatures)</label>
+      <textarea id="ownKeys" rows="2" spellcheck="false" aria-label="Public keys as JWKs, JSON"></textarea>
+      <label class="lab" for="ownHead">The chain head you anchored outside the log (optional, 64 hex characters)</label>
+      <input id="ownHead" type="text" spellcheck="false" aria-label="The anchored chain head" style="width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:500 12.5px/1.4 var(--mono)">
+      <label class="lab" for="ownTools">Tools that move money or change state (optional, comma separated; marks the log high-risk, draft section 4.3)</label>
+      <input id="ownTools" type="text" spellcheck="false" placeholder="e.g. payment_transfer" aria-label="Tools that move money or change state" style="width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px;font:500 12.5px/1.4 var(--mono)">
+      <p class="muted">The sample, to try on the command line: <a href="data/sample.jsonl">the log</a>, <a href="data/sample.tape.json">the tape</a>, <a href="data/sample.keys.json">the public key</a>.</p>
+      <div class="row" style="margin-top:12px"><button id="loadSample" class="btn ghost" type="button">Load the sample</button><button id="checkOwn" class="btn primary" type="button">Check and re-run</button></div>
+      <div class="out" id="ownOut" aria-live="polite">Paste a log, or load the sample, and press the button.</div>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>4 · Judge the run again</h3>
+      <div class="row"><button id="rejudge" class="btn ghost" type="button">Rule on every claim again</button></div>
+      <p class="out" id="rejudgeOut" aria-live="polite">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
+    </div>
+    <details class="honest reveal"><summary>What this does, and does not, claim</summary><div class="in">
+      <p><b>Made-up logs only.</b> Every agent, bank, payee and amount is invented. No real log was used. A run on a real organisation's log has not been made.</p>
+      <p><b>TRUE means true to the recorded inputs.</b> Re-running shows the decision follows from the recorded policy and the recorded evidence. It cannot show a tool really returned what the log says. For that you need the tool's own signed reply, or the chain head anchored where the writer cannot reach it.</p>
+      <p><b>A coordinated rewrite gets through unless something outside the log holds a copy.</b> Rewrite the evidence, the decision, the chain and the signatures together and the log is consistent from end to end. Claim A5 measures this. An anchored head, or a pinned list of policies, catches it.</p>
+      <p><b>The check is not a compliance assessment.</b> The mapping says what a log can evidence for Article 12 of the EU AI Act, SOC 2 and ISO/IEC 42001. The draft says the same of its own mapping.</p>
+      <p><b>ML-DSA-65 signatures are passed on, not checked.</b> Browsers cannot check them yet. The page says "not checked" for them and never "pass".</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Chain it. Check it. <b>Run it again.</b></h2>
+    <p class="lede reveal">A real run, from the sample log. Each record carries the hash of the one before. The decision points at a policy and a sealed input, and is run again.</p>
+    <!--DIAGRAM-->
+    <details class="honest reveal"><summary>What the sealed run did to a log, layer by layer: tried, caught, and by which finding</summary><div class="in" id="matrix">Sealing now.</div></details>
+    <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
+      <ol>
+        <li><b>Write.</b> A recorder, which should be a different program from the agent, writes one record per action. Each record carries the hash of the record before it, computed over its canonical form (RFC 8785) so any implementation gets the same bytes.</li>
+        <li><b>Sign.</b> The recorder signs each record with its own key. The key id is the RFC 7638 thumbprint of the public key.</li>
+        <li><b>Close.</b> The last record carries a hash over all the earlier ones and a count, and is itself signed.</li>
+        <li><b>Check.</b> A verifier walks the log. A changed, missing, added or moved record breaks a hash. A changed signed record fails its signature.</li>
+        <li><b>Re-run.</b> A decision record names its policy by digest and its sealed input by digest. The verifier fetches both from the tape, checks they hash to those digests, runs the policy, and compares the result byte for byte.</li>
+        <li><b>Follow the money.</b> A payment names the decision that authorised it. The verifier checks that decision re-runs to approve, and that the payment is the one approved.</li>
+        <li><b>Say.</b> One verdict. Tampered outranks not the format, which outranks not true, which outranks out of profile, which outranks unproven.</li>
+      </ol>
+    </div></details>
+    <details class="honest reveal"><summary>Words used on this page</summary><div class="in">
+      <table><tr><th>Word</th><th>Means</th></tr>
+        <tr><td>Hash chain</td><td>Each record holds the fingerprint of the one before. Change any record and every fingerprint after it stops matching.</td></tr>
+        <tr><td>Canonical form</td><td>One agreed way to write JSON as bytes (RFC 8785), so two programs hash the same record to the same value.</td></tr>
+        <tr><td>Tape</td><td>A store of what the hashes in the log stand for, keyed by the hash. The log holds only fingerprints; the tape holds the inputs.</td></tr>
+        <tr><td>Anchor</td><td>A copy of the chain head kept where the log's writer cannot change it: a timestamp authority, write-once storage, a transparency log.</td></tr>
+        <tr><td>Pinned policy</td><td>A list of policy digests your compliance team approved. A decision under any other policy is refused.</td></tr>
+        <tr><td>Closure</td><td>Everything a model's output depends on: weights, tokenizer, prompt template, engine build, settings, environment. The draft says a decision is reproducible only if all are recorded.</td></tr>
+        <tr><td>Insider</td><td>Someone who can write to the log store and holds the recorder's key.</td></tr>
+      </table>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="blueprint">
+  <div class="wrap">
+    <p class="kline reveal">Blueprint</p>
+    <h2 class="claim reveal">One kernel. <b>Every line of it attacked by a mutation gate.</b></h2>
+    <div class="wins" id="gates">Sealing now.</div>
+    <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
+      <h3>The kernel: src/aat.mjs</h3>
+      <table><tr><th>Organ</th><th>What it does</th><th>Draft</th></tr>
+        <tr><td>Canonicaliser</td><td>RFC 8785 JSON canonical form: sorted keys by UTF-16 code unit, ES number text, strict strings. Refuses lone surrogates, NaN, Infinity.</td><td>6.1</td></tr>
+        <tr><td>Chain</td><td>SHA-256 of the canonical record without its batch. Genesis has null parent and null hash.</td><td>6.1, 6.3, 8.2</td></tr>
+        <tr><td>Merkle</td><td>RFC 6962 leaf and node prefixes, odd node promoted, audit paths and roots, checked against RFC 6962's own definition for every size to 70.</td><td>6.4</td></tr>
+        <tr><td>Signature jobs</td><td>Builds the bytes a signature covers and the RFC 7638 key id. The browser or Node runs the key. Kept out of the kernel so it needs no crypto library.</td><td>6.2</td></tr>
+        <tr><td>Recorder</td><td>Emits a conformant run: genesis, chained records, signed, closed with the session hash.</td><td>3, 8</td></tr>
+        <tr><td>Checker</td><td>Schema, enumerations, principal and authority, record phase, independence, trust assignment, sequence, heartbeat, anchored head, batches, close, completeness statements, numeric profile.</td><td>3 to 8</td></tr>
+        <tr><td>Policy engine</td><td>A decision as data: first matching rule wins, a missing fact never approves.</td><td>13 (this tool's own decider)</td></tr>
+        <tr><td>Re-prover</td><td>Runs recorded decisions again on sealed inputs, checks evidence is in the log, checks closure for model decisions, checks the payment matches the approval.</td><td>13</td></tr>
+        <tr><td>Verdict</td><td>One verdict from both, with a fixed order.</td><td>6.3, 13</td></tr>
+        <tr><td>Mapping</td><td>For Article 12, SOC 2 and ISO/IEC 42001: evidenced, partial, not evidenced, or not assessable from a log.</td><td>11, App. B</td></tr>
+      </table>
+      <h3>Around the kernel</h3>
+      <p><b>src/scenario.mjs</b> makes the made-up runs and every falsification. <b>src/run.mjs</b> assembles the sealed run. <b>src/claims.mjs</b> holds the pre-registered bars. <b>src/cost.mjs</b> is the calculator with none of its own numbers.</p>
+      <h3>Not mutation-gated, and said so</h3>
+      <p>The vendored SHA-256 and the house kit are pinned byte for byte and gated where they are made. <b>lib/node-crypto.mjs</b> is a thin adapter that runs keys in Node; the tests check it against the RFC 8037 signature. The page's own script is tested for dead buttons, not mutated.</p>
+      <h3>What the mutation gate does and does not show</h3>
+      <p>It changes one operator at a time in the kernel and runs the tests. A change the tests miss would mean a line is unguarded. It shows the tests notice when the code changes. It does not show the tests ask the right questions: that is what the RFC vectors, the independent Merkle definition and the sealed run are for.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="adoption">
+  <div class="wrap">
+    <p class="kline reveal">Adoption</p>
+    <h2 class="claim reveal">What it does for <b>your organisation</b>, and how you roll it out.</h2>
+    <div class="sector">
+      <div class="act reveal"><span class="num">BANK</span><h3>Credit and payments.</h3><p>Scoring credit or releasing payments is a high-risk use under Annex III. A supervisor may ask whether the log is true.</p></div>
+      <div class="act reveal"><span class="num">GOVERNMENT</span><h3>Benefits and casework.</h3><p>Deciding eligibility for benefits is also Annex III. An appeal turns on what the system was given and which rule it applied.</p></div>
+    </div>
+    <details class="honest reveal"><summary>A bank and a government body, in detail, and the roll-out</summary><div class="in">
+      <h3>A bank running a credit or payments agent</h3>
+      <p><b>What the law asks.</b> Article 12(1): high-risk AI systems must technically allow automatic recording of events over the lifetime of the system. Article 12(2): the logging must support identifying risk situations, post-market monitoring (Article 72) and monitoring of operation (Article 26(5)). Article 19(2): a provider that is a financial institution keeps the logs as part of the documentation it already keeps under financial services law. Creditworthiness assessment of natural persons is Annex III point 5(b).</p>
+      <p><b>What the agent does.</b> It calls a sanctions check, decides under a payment policy, and sends the payment. Each step is a record.</p>
+      <p><b>Where this tool sits.</b> After the log is written, in the risk or internal audit function, outside the recorder's security principal. It takes the log, the tape and the list of approved policy digests. It returns a verdict per session and a mapping to the clauses.</p>
+      <p><b>What the bank gets.</b> When a supervisor asks "show me why this payment was released", the answer is a log that checks against the draft, a decision that re-runs to approve under the policy your committee signed, a payment that is the one approved, and a chain head you anchored last night.</p>
+      <h3>A government body running an eligibility agent</h3>
+      <p><b>What the law asks.</b> The same Article 12 duties. Annex III point 5(a) covers systems used by or for public authorities to evaluate eligibility for essential public assistance benefits and services, and to grant, reduce, revoke or reclaim them.</p>
+      <p><b>What changes.</b> The decision can be appealed. A re-runnable decision turns the appeal into a bounded question: was the rule applied to the facts that were recorded? The policy can be published, pinned and reviewed. The facts are the part that needs the tool's own signed reply or an anchor.</p>
+      <p><b>The data protection point.</b> The log holds hashes, not content. The tape holds the content and stays inside your estate. Deleting a person's content from the tape makes their decisions unproven, which is the honest result, and does not break the chain.</p>
+      <h3>Roll-out, in six steps</h3>
+      <ol>
+        <li><b>Pick one agent</b> that moves money or decides a case. Do not start with all of them.</li>
+        <li><b>Put the recorder outside the agent.</b> A gateway or sidecar under a different operating-system principal, with its key where the agent cannot read it. From trust level L2 the draft requires this.</li>
+        <li><b>Turn the decision into data.</b> Write the policy as rules, record its digest in each decision, record the sealed input's digest, and keep the inputs on a tape you control.</li>
+        <li><b>Anchor the head.</b> At a cadence you choose, send the latest chain head to a timestamp authority or write-once storage. This is the step that stops a coordinated rewrite.</li>
+        <li><b>Pin the policies.</b> Compliance keeps the list of approved digests. Anything else is refused.</li>
+        <li><b>Run the check nightly</b> and on any request. Keep verdicts with the log. Put the three numbers (checked clean, re-run true, refused) in front of the risk committee.</li>
+      </ol>
+      <p>The steps are in order, not in weeks. No roll-out has been timed, because none has been done: plan the first one as a pilot on one agent, and measure it.</p>
+      <h3>What you do not need</h3>
+      <p>No change to the agent's model. No cloud service. No new database: the log is JSON lines, the tape is JSON. The checker is one file you can read.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="whitepaper">
+  <div class="wrap">
+    <p class="kline reveal">White paper</p>
+    <h2 class="claim reveal">Why agent logs need a verifier, <b>and what it must prove.</b></h2>
+    <details class="honest reveal"><summary>Read the white paper (about seven minutes)</summary><div class="in">
+      <h3>1 · The problem</h3>
+      <p>Autonomous agents now act: they pay, approve, refuse and delegate. When one acts wrongly, the first question is what it did and why. The second is whether the log answering the first can be believed. Regulators have started to require the first: the EU AI Act asks high-risk systems to record events automatically over their lifetime, with application dates for Annex III systems now fixed at 2 December 2027 by the consolidated text.</p>
+      <h3>2 · The standard in progress</h3>
+      <p>An individual Internet-Draft, <code>draft-sharif-agent-audit-trail</code> (revision 12, 11 December 2026), specifies a record format. Each record carries who acted, on whose authority, what kind of action, the outcome, a trust level, and the hash of the record before it. Records are canonicalised with RFC 8785 and chained with SHA-256. Records may be signed and batched under a Merkle root that is anchored outside the writer's reach. The draft is not endorsed by the IETF and may change; this build follows revision 12.</p>
+      <h3>3 · What a hash chain proves</h3>
+      <p>That a log was not edited, reordered or cut in the middle. It does not prove the first record was honest. It does not stop an attacker who holds the write path and the signing key from writing a different history and chaining it. The draft says as much: a recorder that signs its own records can write a well-formed record of an event that did not occur. A cut tail is invisible to a chain.</p>
+      <h3>4 · What re-execution adds</h3>
+      <p>A decision is a function of a policy and some inputs. If the log carries the digest of each, and a verifier can fetch the content, the verifier can run the function and compare. A forgery that changes the answer without changing the inputs fails. So does a decision that claims evidence the log never held, and a payment that differs from the one approved. The draft's section 13 draws the same line for models: a decision is reproducible only if the weights, tokenizer, template, engine, settings and environment are all pinned. This tool enforces that closure, and refuses a record that claims it without having it.</p>
+      <h3>5 · What re-execution does not add</h3>
+      <p>If an attacker rewrites the evidence, the decision, the chain and the signatures together, the log is consistent and re-runs true. Nothing inside the log can tell. This is measured in claim A5, not assumed. Three things outside the log catch it: an anchored chain head, a pinned list of policies, and a tool's own signed response that the recorder merely relays.</p>
+      <h3>6 · What has been shown, and what has not</h3>
+      <p>On made-up logs: every edit the chain can see was seen; every format break named; every rewrite the chain cannot see was caught by re-running, by name; the coordinated rewrite passed and was caught by the anchor; a cut tail was never called complete. The draft's own worked example fails its own rules (claim D1, red). Not shown: a real organisation's log, a real model re-run, or the draft's final form.</p>
+      <h3>7 · The position</h3>
+      <p>Recording is becoming a commodity. The scarce thing is a verdict an outsider can re-derive. A conformant log is the ticket in. A log that re-runs true, against a policy someone outside the writer approved, with a head anchored outside the writer's reach, is evidence.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="brochure">
+  <div class="wrap">
+    <p class="kline reveal">Brochure</p>
+    <h2 class="claim reveal">What it does for <b>a bank, an insurer, a ministry.</b></h2>
+    <div class="acts" style="margin-top:34px">
+      <div class="act reveal"><span class="num">CEO</span><h3>An answer when asked.</h3><p>When a supervisor asks why an agent acted, you answer with a verdict someone else can re-derive.</p></div>
+      <div class="act reveal"><span class="num">CFO</span><h3>Evidence costs fall.</h3><p>Pulling and rebuilding logs for audit is staff time. Your own hours go in the calculator.</p></div>
+      <div class="act reveal"><span class="num">COO</span><h3>Nightly, not annual.</h3><p>It checks every session, so a wrong log is found in a day, not at the audit.</p></div>
+      <div class="act reveal"><span class="num">CISO</span><h3>The insider case, named.</h3><p>It says what an insider with the key can do, and which control stops it. It holds no secret.</p></div>
+      <div class="act reveal"><span class="num">COMPLIANCE</span><h3>The log mapped to the clause.</h3><p>Article 12, SOC 2, ISO/IEC 42001: each marked evidenced, partial or not assessable, with the reason.</p></div>
+    </div>
+    <details class="honest reveal"><summary>The full brochure: roles, the Act, security, data, deployment, risks, the board case</summary><div class="in">
+      <h3>What it does, in one paragraph</h3>
+      <p>It reads a log written to the IETF agent audit trail draft and returns one verdict: true, not true, tampered, not the format, out of profile, or unproven. It checks the format. It checks the chain, the signatures, the batches and the close. It runs every recorded decision again from the recorded policy and inputs, and checks every payment against its approval. It maps the log to Article 12, SOC 2 and ISO/IEC 42001. It runs in a browser or in Node, from one file.</p>
+      <h3>Benefit by role</h3>
+      <table><tr><th>Role</th><th>What they get</th><th>What they should ask</th></tr>
+        <tr><td>CEO</td><td>One sentence to a regulator: this log is in the standard format, its chain and signatures hold, and every decision re-runs to the recorded result under a policy we approved.</td><td>Who holds the anchor, and could they be the writer?</td></tr>
+        <tr><td>CFO</td><td>A fall in the staff hours spent evidencing agent decisions, on your own numbers. A bounded answer to "was this payment authorised": the decision, the rule, and the amount approved.</td><td>What is the yearly cost to run, from a written quote?</td></tr>
+        <tr><td>COO</td><td>A verdict per session, every night. Sessions that cannot be re-run are listed as unproven, so the gap is a work queue.</td><td>How many of our agents record the inputs a re-run needs?</td></tr>
+        <tr><td>CTO / CISO</td><td>A checker you can read in an hour. No agent changes. A list of what an insider can and cannot do. Signatures verified with the platform's cryptography.</td><td>Is the recorder really a different principal from the agent?</td></tr>
+        <tr><td>Compliance and audit</td><td>A mapping to the clauses with honest statuses, a repeatable test, and a list of where the draft is silent.</td><td>Which clauses does a log never show? (Retention, for one.)</td></tr>
+        <tr><td>Internal audit teams</td><td>Sampling becomes testing the whole population: every session gets a verdict.</td><td>Which sessions came back unproven, and why?</td></tr>
+      </table>
+      <h3>Your numbers: what evidencing a request costs you today</h3>
+      <p class="muted">Nothing here is ours: put in your own figures. Nothing is sent anywhere. No saving has been measured for any real organisation: the hours are yours, and so is the estimate.</p>
+      <div class="calc">
+        <label for="cRequests">Evidence requests you answer per year (audit, supervisor, appeal)</label><input id="cRequests" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cHoursNow">Staff hours to evidence one today</label><input id="cHoursNow" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cHoursWith">Staff hours with a log that checks and re-runs itself (your estimate after a drill)</label><input id="cHoursWith" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cRate">Fully loaded cost of one staff hour</label><input id="cRate" type="number" min="0" step="1" inputmode="numeric" placeholder="your figure">
+        <label for="cAnnual">What you would pay per year to run and support it (from your own quote)</label><input id="cAnnual" type="number" min="0" step="100" inputmode="numeric" placeholder="your figure">
+      </div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button id="cCalc" class="btn primary" type="button">Work it out</button></div>
+      <div class="out" id="cOut" aria-live="polite">Fill in your own figures and press the button.</div>
+      <h3>The EU AI Act: what it asks, read from the consolidated text on 14 December 2026</h3>
+      <table><tr><th>Provision</th><th>What it says</th></tr>
+        <tr><td>Article 12(1)</td><td>High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.</td></tr>
+        <tr><td>Article 12(2)</td><td>Logging capabilities shall enable recording of events relevant to (a) situations that may present a risk or a substantial modification, (b) post-market monitoring under Article 72, (c) monitoring of operation by deployers under Article 26(5).</td></tr>
+        <tr><td>Article 12(3)</td><td>For remote biometric identification systems (Annex III point 1(a)) a minimum: period of each use, the reference database checked, the input data that led to a match, the people who verified results. It does not apply to a payments or benefits agent.</td></tr>
+        <tr><td>Article 19</td><td>Providers keep automatically generated logs for a period appropriate to the intended purpose, at least six months unless other law says otherwise. A provider that is a financial institution keeps them as part of the documentation under financial services law.</td></tr>
+        <tr><td>Article 113 (as amended)</td><td>Chapter III sections 1 to 3, which include Article 12, apply from 2 December 2027 for Annex III systems and 2 August 2028 for Annex I systems. This is from the consolidated text at artificialintelligenceact.eu, an unofficial source. The Official Journal text is the authority.</td></tr>
+      </table>
+      <p>The draft itself says its mapping is informative and "not a compliance assessment". It also puts the six-month minimum under Article 12(1) in one section and under Article 19 in another. Article 19 is the right place. And it calls Article 72 "Reporting"; Article 72 is post-market monitoring, and reporting of serious incidents is Article 73.</p>
+      <p><b>What was and was not checked.</b> The Article, Annex and application-date references above were read from the Act's text. The SOC 2 criteria (CC6.1, CC7.2, CC8.1) and the ISO/IEC 42001 clauses (6.1.2, 8.4, 9.1) are as the draft gives them: ISO's text is paid for, and they have not been checked against the standards themselves. Your compliance team should.</p>
+      <h3>What this does for those duties, and what it does not</h3>
+      <p>It helps show the logs exist, are structured, are intact, and that decisions in them follow their stated policy. It does not decide whether a system is high-risk. It does not show your log retention. It does not assess whether your policy is a good one. Those stay with you.</p>
+      <h3>Security questionnaire, answered straight</h3>
+      <table><tr><th>Question</th><th>Answer</th></tr>
+        <tr><td>Where does our data go?</td><td>Nowhere. The checker runs in your browser or in Node on your machine. The page makes no request with your log.</td></tr>
+        <tr><td>What secrets does it hold?</td><td>None. It verifies with public keys. The sample's demo key is published and signs only made-up data.</td></tr>
+        <tr><td>What cryptography?</td><td>SHA-256. Ed25519 and ES256 signatures are verified by the platform. ML-DSA-65 is reported as not checked. The signing algorithms are elliptic-curve, which a large quantum computer would break; the draft offers ML-DSA-65 for long-lived records, and this tool will carry those records but cannot yet check them in a browser.</td></tr>
+        <tr><td>Dependencies?</td><td>None beyond the platform. SHA-256 is a vendored, pinned file tested against the platform's.</td></tr>
+        <tr><td>What if the checker is wrong?</td><td>It is one file with a mutation gate and the RFC test vectors. A second implementation is the best control, and the formats are open for one.</td></tr>
+        <tr><td>Can an insider fool it?</td><td>An insider with the signing key and the write path can write a consistent false history. An anchored head and a pinned policy list stop that. Without them it passes. Claim A5 is the measurement.</td></tr>
+      </table>
+      <h3>Data protection</h3>
+      <p>The log holds digests, not content, so a deletion request touches the tape, not the chain. A tape entry removed means the decision it supported shows as unproven. The draft's tombstone mechanism for deleting inside a chain is not implemented here: the draft's own text on it leaves the verification rule open.</p>
+      <h3>Deployment and integration</h3>
+      <p>Take the JSONL your recorder already writes. Add the tape: a JSON object from digest to content. Run <code>node scripts/check.mjs log.jsonl --tape tape.json</code> (Node 22, no network), or paste into this page. The source and the tests are at <a href="https://github.com/sjgant80-hub/agent-audit-conformance">github.com/sjgant80-hub/agent-audit-conformance</a>. A gateway or sidecar that writes records in the draft's format needs no other change. The checker emits JSON, so it slots into a nightly job and a dashboard.</p>
+      <h3>Support and ownership</h3>
+      <p>MIT licence, holder Simon Gant. The source, the tests and the gate are public. Supply and support terms come from AI Native Solutions, in writing, before you rely on it.</p>
+      <h3>What you use today, and what this adds</h3>
+      <table><tr><th>You use</th><th>It gives</th><th>This adds</th></tr>
+        <tr><td>An observability platform or SIEM</td><td>Collection, search, alerts</td><td>A verdict that the agent log is in the standard format and its decisions re-run</td></tr>
+        <tr><td>A tamper-evident logging product</td><td>A chain, perhaps signed</td><td>The re-run, the payment-to-approval check, the limit stated</td></tr>
+        <tr><td>Manual sampling by audit</td><td>Judgment on a sample</td><td>A verdict on every session; people look at the unproven ones</td></tr>
+      </table>
+      <h3>Risks, answered straight</h3>
+      <ol>
+        <li><b>The draft may change.</b> It is an individual submission at revision 12, not endorsed by the IETF. The checker names the revision it follows, and the readings it takes are listed under "The draft".</li>
+        <li><b>Your agent may not record what a re-run needs.</b> Most do not today. The tool says so per decision: unproven, with the reason. That is a finding, not a failure of the tool.</li>
+        <li><b>Model decisions are rarely reproducible.</b> The draft says so: a hosted model is reconstructable, not reproducible. This tool will not call one true, and refuses a record that claims it.</li>
+        <li><b>A passing log can still be wrong about the world.</b> The tool only knows what was recorded. The remedy is signed tool responses and anchors.</li>
+        <li><b>No real log has been run through it.</b> All results here are on made-up logs. A trial on a copy of a real one is the next honest step, and it is yours to run.</li>
+      </ol>
+      <h3>The case for the board</h3>
+      <p>Regulators are asking for logs. Logs that cannot be checked are a liability: they are evidence only if believed. The cost of making them checkable is small next to the cost of an incident in which the log cannot be trusted. What the board should ask for: the nightly verdict count, the count that came back unproven, the date of the last anchor, and the list of approved policy digests.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="walk">
+  <div class="wrap">
+    <p class="kline reveal">Buyer walk-through</p>
+    <h2 class="claim reveal">Five buyers opened this page cold. <b>Every gap is written down.</b></h2>
+    <details class="honest reveal"><summary>What each buyer pressed, asked, and what we changed</summary><div class="in" id="walkBody">
+      <p><b>Said plainly.</b> These five buyers were played by the builder, an AI, reading the live page and pressing its buttons as each would. No real buyer has seen it. A first pass by a local model timed out on a machine without a graphics card, so it was not used. Each gap below was real when it was found.</p>
+      <h3>What was pressed, and what came back</h3>
+      <table><tr><th>Pressed</th><th>Came back</th></tr>
+        <tr><td>Check the sample log</td><td>TRUE, seven signatures checked by the browser, one decision re-derived.</td></tr>
+        <tr><td>Break it, every falsification, on each of the three honest logs</td><td>Edits and deletions: TAMPERED. Format breaks: NONCONFORMANT. Rewrites that keep the format: NOT-TRUE. Coordinated rewrite and policy swap: TRUE until "anchored" or "pinned" is ticked.</td></tr>
+        <tr><td>Load the sample, change a word, check</td><td>TAMPERED, naming the broken hash. With an empty box: "Paste a log first".</td></tr>
+        <tr><td>Your numbers, with a blank figure</td><td>A plain message naming the missing figure. With figures: a worked sum.</td></tr>
+        <tr><td>Rule on every claim again</td><td>The same pass and fail marks, D1 red.</td></tr>
+      </table>
+      <h3>The five buyers</h3>
+      <table><tr><th>Buyer</th><th>What they asked</th><th>Gap found</th><th>What changed</th></tr>
+        <tr><td>CEO of a bank</td><td>What do I get, and can I see it?</td><td>No way to reach the source, and no files to try with.</td><td>A link to the source, and the sample log, tape and key to download.</td></tr>
+        <tr><td>CFO of a regional bank</td><td>What does it save, with what evidence?</td><td>The calculator looked like a promise.</td><td>It now says no saving has been measured for any real organisation: the hours are yours.</td></tr>
+        <tr><td>COO of a government department</td><td>How long does a roll-out take, and who does what?</td><td>Steps without a time.</td><td>It now says plainly that none has been timed, and to pilot on one agent.</td></tr>
+        <tr><td>CISO of a bank</td><td>Can I run it offline? What can an insider still do?</td><td>Offline use was implied, not said.</td><td>The command line needs no network, and the page says so. The insider case was already named; kept.</td></tr>
+        <tr><td>Head of compliance, EU bank</td><td>Are the SOC 2 and ISO clauses right?</td><td>They were the draft's, and the page did not say they were unchecked.</td><td>The page now says which references were read from the Act and which are the draft's, unchecked.</td></tr>
+      </table>
+      <h3>Still true, because it cannot be fixed on a page</h3>
+      <p>No real organisation's log has been run through it. No second implementation exists to compare against. The draft may change. A coordinated rewrite is caught only by something outside the log. The ISO and SOC 2 clause references are unchecked against the standards. ML-DSA-65 signatures are not checked in a browser. These are written down here and in the claims, and are the reasons a trial on a copy of a real log is the next step.</p>
+        </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="draft">
+  <div class="wrap">
+    <p class="kline reveal">The draft</p>
+    <h2 class="claim reveal">What this follows, <b>and where the draft is silent.</b></h2>
+    <p class="lede reveal">This follows <code>draft-sharif-agent-audit-trail-12</code> of 11 December 2026, an individual submission, not endorsed by the IETF.</p>
+    <details class="honest reveal"><summary>What conforms, what is a reading, and what is not covered</summary><div class="in">
+      <h3>Implemented from the draft</h3>
+      <p>Mandatory fields and their types (3.1), the optional fields' types (3.2), size limits (3.3), the record phase rules (4.2), high-risk pre-execution (4.3), independent recording from L2 (5.2), the fail-safe trust level for payments (5.3), canonical form and hashing (6.1), signature bytes and key ids (6.2), the verification steps (6.3), Merkle batches (6.4), action detail by type (7), genesis, chain, close, heartbeat cadence and completeness statements (8), JSONL (10.1), the numeric profile, and the decision-reproducibility closure (13).</p>
+      <h3>Readings taken where the draft is silent or unclear</h3>
+      <table><tr><th>Where</th><th>The gap</th><th>The reading</th></tr>
+        <tr><td>6.2 ES256</td><td>"Sign the SHA-256 hash of the canonical bytes" could mean signing the digest as a message, which hashes twice.</td><td>ES256 is ECDSA with SHA-256 over the canonical bytes (one hash). Ed25519 signs the 32-byte digest as the message, as the draft says.</td></tr>
+        <tr><td>8.3 session_hash</td><td>The formula counts prev_hash(1) to prev_hash(N), but a genesis record has no prev_hash.</td><td>The close paragraph says these are the record hashes of records 0 to N-1; that is used.</td></tr>
+        <tr><td>6.1 numbers</td><td>Non-integers "should" be strings, yet risk_score and confidence are typed as numbers in 0 to 1.</td><td>A real number is a warning. An unsafe integer or a negative zero makes the verdict indeterminate.</td></tr>
+        <tr><td>7.1, 7.2 hashes</td><td>The serialisation hashed for parameters_hash and response_hash is not stated.</td><td>The canonical form of the payload (RFC 8785), so a third party can recompute.</td></tr>
+        <tr><td>6.4 Merkle odd node</td><td>"Promote the last node, per RFC 6962": RFC 6962 splits at the largest power of two.</td><td>Promotion is used. It was checked to give RFC 6962's root for every size from 1 to 70.</td></tr>
+        <tr><td>6.4 leaf_index</td><td>It is not part of the leaf hash, so a verifier could be shown a valid path under a wrong index.</td><td>When the whole epoch is in the log the path is checked against the leaf's own index.</td></tr>
+        <tr><td>8.5 set digest</td><td>"Ordered by timestamp, prev_hash" does not say how to break a tie with a null prev_hash, or whether the statement counts itself.</td><td>Null sorts first; in scope are the records before the statement; an empty set hashes to SHA-256 of nothing, as in RFC 6962.</td></tr>
+        <tr><td>3.1 principal</td><td>Required, yet older records without it are "principal not recorded".</td><td>Missing is a failure for a revision-12 log.</td></tr>
+        <tr><td>6.3 heartbeat</td><td>"Materially longer" than the cadence is not defined.</td><td>More than twice the declared cadence.</td></tr>
+        <tr><td>Chain head after a tombstone</td><td>A tombstone breaks the next hash, and no rule says when to accept the break.</td><td>Not implemented; a break is reported as tampering.</td></tr>
+        <tr><td>Header and status</td><td>Expiry is June 14, 2027 in the header and April 2, 2027 in the status text.</td><td>Not used by the checker.</td></tr>
+        <tr><td>Appendix A</td><td>The session id is not a UUID and hashes are cut short with an ellipsis.</td><td>Not usable as a test vector. Claim D1 records this.</td></tr>
+      </table>
+      <h3>Not covered, and why</h3>
+      <p>Tombstones (9.3): the draft does not say how a verifier accepts the break. Platform attestation and RFC 3161 token validation (5.4, 6.4): they need a trust anchor the checker does not hold, so they are carried and reported as not checked. ML-DSA-65 and hybrid verification (6.2): no browser can check them yet; the job is built and handed on. Syslog and CSV export (10.2, 10.3): the draft says JSONL is the source of truth, and JSONL is what this reads. Retention (9): a property of storage, not a log.</p>
+    </div></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Agent Audit Trail: conformance and re-prover</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*APP*/
+</script>
+</body>
+</html>

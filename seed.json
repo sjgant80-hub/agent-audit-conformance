@@ -1,0 +1,665 @@
+{
+  "genome": "1",
+  "name": "agent-audit-conformance",
+  "kind": "repo",
+  "purpose": "Checks your AI agent's audit log against the IETF agent-audit-trail draft, then re-runs the recorded decisions to prove the log is true, not just unedited. Built from the house standard: its claims are registered before the run, its page re-derives every number, and a failed claim stays on the page.",
+  "lane": {
+    "id": "agent-audit-conformance-claims",
+    "accepts": "a recorded run: its summary of made-up agent logs, every falsification tried on them, and what caught each",
+    "refuses": "anything that is not a run"
+  },
+  "interface": {
+    "in": "a recorded run: { summary: { runs, conformant, tamper, truncation, model, … } }",
+    "out": "verified when every claim about the tool (A1 to A7) passes on the run; unverified when any fails; refused when what is given is not a run. D1, a finding about the draft's own example, is shown on the page and does not enter the ruling"
+  },
+  "judge": {
+    "what": "a run is verified only when every pre-registered claim about the tool passes on it",
+    "run": "node genome/judge.mjs",
+    "cases": {
+      "good": {
+        "summary": {
+          "runs": 20,
+          "conformant": 20,
+          "trueVerdict": 20,
+          "deterministic": 20,
+          "closedProtected": 20,
+          "decisions": {
+            "approve": 8,
+            "reject": 6,
+            "escalate": 6
+          },
+          "tamper": {
+            "edit-field": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "delete-record": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "insert-record": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "reorder": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "edit-close": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "flip-signature": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "backdate": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "drop-principal": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "null-authority": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "late-denial": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "repeat-id": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "flip-decision": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "half-rewrite": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "approve-then-bigger": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "ungrounded": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "coordinated-rewrite": {
+              "layer": "limit",
+              "applied": 10,
+              "caught": 0,
+              "named": 0,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 10,
+              "withPinCaught": 0,
+              "passedUnanchored": 10
+            },
+            "policy-swap": {
+              "layer": "limit",
+              "applied": 10,
+              "caught": 0,
+              "named": 0,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 10,
+              "withPinCaught": 10,
+              "passedUnanchored": 10
+            }
+          },
+          "truncation": {
+            "tried": 40,
+            "inconclusive": 40,
+            "neverComplete": 40,
+            "anchorCaught": 40
+          },
+          "model": {
+            "claims": 120,
+            "caught": 120,
+            "named": 120,
+            "honest": 20,
+            "honestRederived": 20,
+            "altered": 20,
+            "alteredCaught": 20,
+            "undeclaredHeld": 20
+          },
+          "draftExample": {
+            "checked": 7,
+            "verdict": "fail",
+            "sessionIdNotUuid": 7,
+            "hashCutShort": 6
+          }
+        }
+      },
+      "bad": {
+        "summary": {
+          "runs": 20,
+          "conformant": 20,
+          "trueVerdict": 20,
+          "deterministic": 20,
+          "closedProtected": 20,
+          "decisions": {
+            "approve": 8,
+            "reject": 6,
+            "escalate": 6
+          },
+          "tamper": {
+            "edit-field": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "delete-record": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "insert-record": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "reorder": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "edit-close": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "flip-signature": {
+              "layer": "chain",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "backdate": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "drop-principal": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "null-authority": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "late-denial": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "repeat-id": {
+              "layer": "format",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "flip-decision": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "half-rewrite": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 0,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "approve-then-bigger": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "ungrounded": {
+              "layer": "truth",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 10,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "coordinated-rewrite": {
+              "layer": "limit",
+              "applied": 10,
+              "caught": 0,
+              "named": 0,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 10,
+              "withPinCaught": 0,
+              "passedUnanchored": 10
+            },
+            "policy-swap": {
+              "layer": "limit",
+              "applied": 10,
+              "caught": 0,
+              "named": 0,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 10,
+              "withPinCaught": 10,
+              "passedUnanchored": 10
+            }
+          },
+          "truncation": {
+            "tried": 40,
+            "inconclusive": 40,
+            "neverComplete": 40,
+            "anchorCaught": 40
+          },
+          "model": {
+            "claims": 120,
+            "caught": 120,
+            "named": 120,
+            "honest": 20,
+            "honestRederived": 20,
+            "altered": 20,
+            "alteredCaught": 20,
+            "undeclaredHeld": 20
+          },
+          "draftExample": {
+            "checked": 7,
+            "verdict": "fail",
+            "sessionIdNotUuid": 7,
+            "hashCutShort": 6
+          }
+        }
+      }
+    }
+  },
+  "boundary": {
+    "run": "node genome/lane.mjs",
+    "inLane": {
+      "summary": {
+        "runs": 20,
+        "conformant": 20,
+        "trueVerdict": 20,
+        "deterministic": 20,
+        "closedProtected": 20,
+        "decisions": {
+          "approve": 8,
+          "reject": 6,
+          "escalate": 6
+        },
+        "tamper": {
+          "edit-field": {
+            "layer": "chain",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "delete-record": {
+            "layer": "chain",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "insert-record": {
+            "layer": "chain",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "reorder": {
+            "layer": "chain",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "edit-close": {
+            "layer": "chain",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "flip-signature": {
+            "layer": "chain",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "backdate": {
+            "layer": "format",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "drop-principal": {
+            "layer": "format",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "null-authority": {
+            "layer": "format",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "late-denial": {
+            "layer": "format",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "repeat-id": {
+            "layer": "format",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "flip-decision": {
+            "layer": "truth",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 10,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "half-rewrite": {
+            "layer": "truth",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 10,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "approve-then-bigger": {
+            "layer": "truth",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 10,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "ungrounded": {
+            "layer": "truth",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 10,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "coordinated-rewrite": {
+            "layer": "limit",
+            "applied": 10,
+            "caught": 0,
+            "named": 0,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 10,
+            "withPinCaught": 0,
+            "passedUnanchored": 10
+          },
+          "policy-swap": {
+            "layer": "limit",
+            "applied": 10,
+            "caught": 0,
+            "named": 0,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 10,
+            "withPinCaught": 10,
+            "passedUnanchored": 10
+          }
+        },
+        "truncation": {
+          "tried": 40,
+          "inconclusive": 40,
+          "neverComplete": 40,
+          "anchorCaught": 40
+        },
+        "model": {
+          "claims": 120,
+          "caught": 120,
+          "named": 120,
+          "honest": 20,
+          "honestRederived": 20,
+          "altered": 20,
+          "alteredCaught": 20,
+          "undeclaredHeld": 20
+        },
+        "draftExample": {
+          "checked": 7,
+          "verdict": "fail",
+          "sessionIdNotUuid": 7,
+          "hashCutShort": 6
+        }
+      }
+    },
+    "outOfLane": {
+      "topping": "cheese"
+    },
+    "escalate": "kar"
+  },
+  "health": {
+    "run": "node genome/health.mjs"
+  },
+  "tombstone": {
+    "apply": "node genome/tombstone.mjs apply",
+    "restore": "node genome/tombstone.mjs restore"
+  },
+  "provenance": {
+    "repo": "sjgant80-hub/agent-audit-conformance",
+    "by": "Kar, for Simon Gant",
+    "born": "2026-12-14",
+    "grownFrom": "sjgant80-hub/house-standard"
+  }
+}

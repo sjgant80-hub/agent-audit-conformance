@@ -1,0 +1,52 @@
+{
+ "witness": "v0.7",
+ "total": 568,
+ "killed": 568,
+ "clean": true,
+ "files": {
+  "src/aat.mjs": {
+   "total": 418,
+   "killed": 418,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/scenario.mjs": {
+   "total": 34,
+   "killed": 34,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/run.mjs": {
+   "total": 30,
+   "killed": 30,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/claims.mjs": {
+   "total": 72,
+   "killed": 72,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/cost.mjs": {
+   "total": 11,
+   "killed": 11,
+   "ignored": 0,
+   "clean": true
+  },
+  "genome/cell.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  }
+ },
+ "nothingToMutate": {
+  "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
+  "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
+  "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue. Its sha256.mjs is the SHA-256 the kernel uses, and test/aat.test.mjs checks it against the platform for every length around the block edges",
+  "lib/node-crypto.mjs": "a thin adapter that runs a key in Node for the kernel's signature jobs; test/aat.test.mjs checks it against the RFC 8037 appendix A.4 signature, and the sealed run and CI exercise it on every signed record",
+  "scripts/*.mjs": "command-line wrappers around the gated kernels (the run, the sample, the diagram, the check, the seal, the page build); CI runs run --check, diagram --check, claims-md --check and the seal check, and test/cli.test.mjs runs the check command",
+  "page/app.js": "the page script: held by test/page.test.mjs (no dead button, no broken link, built exactly from its parts) and by reading the page in a browser, not by mutation"
+ }
+}

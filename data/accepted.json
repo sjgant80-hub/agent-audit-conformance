@@ -1,0 +1,77 @@
+[
+ {
+  "path": ".github/workflows/gate.yml",
+  "primitive": "git-sha1",
+  "why": "GitHub can pin an Action only by its commit id: git's hash, hardened against collisions, the strongest pin GitHub offers. The pin is one exact commit of the gate, never a moving tag. Move to a content-hash pin when GitHub supports one."
+ },
+ {
+  "path": "data/run.json",
+  "primitive": "ed25519",
+  "why": "A published demo public key and signatures over made-up data, kept so anyone can re-check the run. The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "data/sample.json",
+  "primitive": "ed25519",
+  "why": "A published demo public key and signatures over made-up data, kept so anyone can re-check the run. The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "data/sample.keys.json",
+  "primitive": "ed25519",
+  "why": "A published demo public key and signatures over made-up data, kept so anyone can re-check the run. The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "index.html",
+  "primitive": "ed25519",
+  "why": "The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "index.html",
+  "primitive": "p-256",
+  "why": "The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "page/app.js",
+  "primitive": "ed25519",
+  "why": "The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "page/app.js",
+  "primitive": "p-256",
+  "why": "The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "lib/node-crypto.mjs",
+  "primitive": "ed25519",
+  "why": "The Node adapter that runs the signature checks the draft names (Ed25519, ES256 = ECDSA over P-256) and signs the demo run with a published demo key. The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "lib/node-crypto.mjs",
+  "primitive": "p-256",
+  "why": "The Node adapter that runs the signature checks the draft names (Ed25519, ES256 = ECDSA over P-256) and signs the demo run with a published demo key. The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "lib/node-crypto.mjs",
+  "primitive": "ecdsa",
+  "why": "The Node adapter that runs the signature checks the draft names (Ed25519, ES256 = ECDSA over P-256) and signs the demo run with a published demo key. The draft names Ed25519 and ES256 as its signature algorithms, so a checker for the draft has to verify them. Nothing here must outlive a quantum computer: the key is a published demo key and signs made-up data only. ML-DSA-65 records are carried and reported as not checked."
+ },
+ {
+  "path": "vendor/light/SOURCE.json",
+  "primitive": "git-sha1",
+  "why": "The pin of the vendored LIGHT codec names a commit of the house standard by git's hardened SHA-1 id; the files themselves are pinned by SHA-256 in the same file and checked by test/light.test.mjs."
+ },
+ {
+  "path": "test/aat.test.mjs",
+  "primitive": "ed25519",
+  "why": "Test vectors from RFC 8037 and the draft's named algorithms; the tests prove the checker verifies what the draft names. No key here protects anything."
+ },
+ {
+  "path": "test/aat.test.mjs",
+  "primitive": "p-256",
+  "why": "A P-256 JWK used only to test the RFC 7638 thumbprint of a key type the draft names (ES256). It protects nothing."
+ },
+ {
+  "path": "test/aat.test.mjs",
+  "primitive": "rsa",
+  "why": "The string 'RSA' appears only as an example of a key type the thumbprint function must refuse. No RSA key is used."
+ }
+]
