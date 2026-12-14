@@ -52,7 +52,9 @@ canonical bytes (one hash); the session hash over the record hashes of records 0
 "promote the odd node" checked equal to RFC 6962 for every size to 70; leaf_index checked against the audit path when the whole epoch is present; a completeness
 statement not counting itself; "materially longer" than the heartbeat as more than twice.
 
-**Not covered:** tombstones (9.3; the draft does not say how a verifier accepts the break), validation of platform attestations and RFC 3161 tokens (they need a trust anchor
+**Reviewed adversarially on 14 Dec 2026 (Opus), with defects found and not yet fixed** (they need a new seal and run): tombstones (9.3) are reported as tampering although the draft gives the rule (`tombstone_hash`); a non-integer real is a warning where 6.1 says reject or report indeterminate; an epoch that spans sessions can be wrongly called tampered; a heartbeat gap is a failure where the draft calls it evidence of missing records; a scope wider than the log gives a false completeness count failure; and ES256 (one hash) has not been checked against another implementation. Details on the page under "The draft".
+
+**Not covered:** tombstones (9.3; the rule is in the draft, not implemented here), validation of platform attestations and RFC 3161 tokens (they need a trust anchor
 the checker does not hold; they are carried and reported as not checked), ML-DSA-65 and hybrid signature checking (no browser can check them yet; the job is built and handed
 on), Syslog and CSV export, and retention (a property of storage, not of a log).
 
