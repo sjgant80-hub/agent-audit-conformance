@@ -11,8 +11,8 @@ endorsed by the IETF), read in full at the datatracker.
 | | |
 | --- | --- |
 | **6** | gated files: the kernel, the scenarios, the run, the claims, the cost sum and the genome cell |
-| **568 / 568** | planted bugs caught by the mutation gate, none excused ([the record](data/gates.json)) |
-| **60** | made-up agent logs in the sealed run, with every falsification tried on each ([the run](data/run.json), made again by `node scripts/run.mjs --check`) |
+| **639 / 639** | planted bugs caught by the mutation gate, none excused ([the record](data/gates.json)); the kernel alone 458 / 458 |
+| **60** | made-up agent logs in the sealed run (seal `0fa64a20dd3f`, round two), with every falsification tried on each ([the run](data/run.json), made again by `node scripts/run.mjs --check`). It supersedes the first run (seal `a2db4238be91`), openly: see CLAIMS.md |
 | **RFC 8785 · RFC 6962 · RFC 7638 · RFC 8037** | the kernel is checked against the RFCs' own test data: the number table, the sorting vector, the Merkle tree for every size to 70, the key thumbprint, an Ed25519 signature |
 
 ## Use
@@ -37,7 +37,7 @@ node scripts/gates.mjs --witness <witness.mjs> --check   # the mutation gate, wi
 | NOT-TRUE | A decision, a payment or an evidence trail does not re-run to what the log says. |
 | TAMPERED | A hash, a signature, a batch or the anchored head does not match. |
 | NONCONFORMANT | The log breaks a rule of the draft. |
-| INDETERMINATE | A number outside the draft's numeric profile: the hash cannot be called verified. |
+| INDETERMINATE | No verdict can be given: a number outside the draft's numeric profile, an ES256 signature that verifies only under the other reading of its hash, or an epoch or a scope the log holds only part of. |
 | UNPROVEN | Nothing shown false, but not every decision could be re-run. |
 
 ## What truly conforms to the draft, and what is only claimed
@@ -48,15 +48,22 @@ covers and the key id (6.2), Merkle batches (6.4), action detail by type (7), ge
 decision-reproducibility closure (13).
 
 **Readings taken where the draft is silent or unclear** (all listed on [the page](https://sjgant80-hub.github.io/agent-audit-conformance/#draft)): ES256 as ECDSA over the
-canonical bytes (one hash); the session hash over the record hashes of records 0 to N-1; non-integer numbers as a warning; payloads hashed in canonical form; the draft's
-"promote the odd node" checked equal to RFC 6962 for every size to 70; leaf_index checked against the audit path when the whole epoch is present; a completeness
-statement not counting itself; "materially longer" than the heartbeat as more than twice.
+canonical bytes (one hash), with a signature that verifies only over the digest (two hashes) reported INDETERMINATE; the session hash over the prev_hash values the log carries;
+every number outside the draft's profile INDETERMINATE (the reader's own coercions of 1.0 and 1e2 too, where the runtime shows how a number was written); payloads hashed in
+canonical form; the draft's "promote the odd node" checked equal to RFC 6962 for every size to 70; an epoch that runs past one log (each proof must lead to the root, the log is
+not called tampered); a completeness statement not counting itself, its digest accepted under either ordering, and a scope wider than the log INDETERMINATE when the log holds fewer records;
+a heartbeat gap as a warning; and a tombstone (9.3) accepted through its `tombstone_hash`, signed in a signed chain.
 
-**Reviewed adversarially on 14 Dec 2026 (Opus), with defects found and not yet fixed** (they need a new seal and run): tombstones (9.3) are reported as tampering although the draft gives the rule (`tombstone_hash`); a non-integer real is a warning where 6.1 says reject or report indeterminate; an epoch that spans sessions can be wrongly called tampered; a heartbeat gap is a failure where the draft calls it evidence of missing records; a scope wider than the log gives a false completeness count failure; and ES256 (one hash) has not been checked against another implementation. Details on the page under "The draft".
+**Reviewed adversarially on 14 Dec 2026 (Opus); the defects it found were fixed in round two, in the open.** The first sealed run (seal `a2db4238be91`, commits `e7e738d` and
+`b6b1b91`, 568/568) found no fault in itself and was wrong about four readings: tombstones (9.3) were reported as tampering although the draft gives the rule; a non-integer
+real was a warning where 6.1 says reject or report indeterminate; an epoch that spans sessions could be called tampered; a heartbeat gap was a failure; a scope wider than
+the log gave a false completeness count failure. The kernel was fixed, sealed again, gated again and run again; the first run is superseded and stays in the history.
+**Still open, and marked open on the page:** ES256 has not been run against the author's published vectors; a swapped `leaf_index` in an epoch the log holds only part of is not
+caught (it is outside the leaf hash); a revision -06 log without `principal` fails where the draft then said SHOULD; 4.3 accepts any earlier successful pre-execution record
+when the action names no authorisation; delegation (5.3) and the agent-key/recorder-key difference (5.2) are not checked; who may hold a deleting key (9.3) is policy, not checked.
 
-**Not covered:** tombstones (9.3; the rule is in the draft, not implemented here), validation of platform attestations and RFC 3161 tokens (they need a trust anchor
-the checker does not hold; they are carried and reported as not checked), ML-DSA-65 and hybrid signature checking (no browser can check them yet; the job is built and handed
-on), Syslog and CSV export, and retention (a property of storage, not of a log).
+**Not covered:** validation of platform attestations and RFC 3161 tokens (they need a trust anchor the checker does not hold; they are carried and reported as not checked),
+ML-DSA-65 and hybrid signature checking (no browser can check them yet; the job is built and handed on), Syslog and CSV export, and retention (a property of storage, not of a log).
 
 **Claimed but not a compliance assessment.** The mapping to EU AI Act Article 12, SOC 2 and ISO/IEC 42001 says what a log can evidence. The draft says the same of its own mapping.
 Checked against the Act's text: Article 19 (not 12(1)) carries the six-month minimum; Article 72 is post-market monitoring, and reporting of serious incidents is Article 73.

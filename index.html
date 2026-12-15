@@ -207,7 +207,7 @@ details.honest .in{overflow-x:auto}
     <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Check a log now</a></div>
     <nav class="jump" aria-label="Sections of this page"><a href="#what">What it is</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#whitepaper">White paper</a><a href="#brochure">Brochure</a><a href="#walk">Buyer walk-through</a><a href="#draft">The draft</a></nav>
   </div>
-  <p class="facet" id="facet" aria-live="polite">7 claims passed · 1 failed and kept · point at a face</p>
+  <p class="facet" id="facet" aria-live="polite">9 claims passed · 1 failed and kept · point at a face</p>
 </header>
 
 <main id="main">
@@ -239,7 +239,11 @@ details.honest .in{overflow-x:auto}
   <div class="wrap">
     <p class="kline reveal">The claims, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
-    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">A1</div><div class="nm"><b>It emits conformant logs, and re-runs them true</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>60 of 60 runs checked clean, 60 re-ran TRUE, 60 ended in a signed close, 60 came out the same twice; decisions: 16 approve, 26 reject, 18 escalate</span><span>The bar: every one of the made-up agent runs, written by the recorder, checks clean against the draft with nothing to say (no failure and no warning), ends in a close record that is signed, re-runs to TRUE, and written again from the same seed is byte for byte the same; and the runs hold all three decisions (approve, reject, escalate) at least 5 times each, so the run is not one easy case</span></details></div></div><div class="srow "><div class="d">A2</div><div class="nm"><b>A hash chain and a signature catch edits</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>caught as tampered, by the named check: edit-field 60/60, delete-record 60/60, insert-record 60/60, reorder 60/60, edit-close 60/60, flip-signature 60/60</span><span>The bar: every edit, deletion, insertion, reorder, edit of the close record and damaged signature, made without the recorder&#39;s key, is caught as TAMPERED, and by the check named for it in advance (the chain check for the first four, the signature check for the last two), every time</span></details></div></div><div class="srow "><div class="d">A3</div><div class="nm"><b>The format rules catch a log that is not the format</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>caught as not the format, by the named check: backdate 60/60, drop-principal 60/60, null-authority 60/60, late-denial 26/26, repeat-id 60/60</span><span>The bar: a log changed by someone who holds the key (so its chain and every signature are good again) and that then breaks a rule of the draft (a timestamp moved back, the principal removed, the authority behind an L2 record blanked, a refusal written after the fact, a record id used twice) is caught as NONCONFORMANT, by the check named for it in advance, every time</span></details></div></div><div class="srow "><div class="d">A4</div><div class="nm"><b>Re-running catches what the chain cannot</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>of 180 falsified logs the conformance check alone accepted 180; re-running caught 180, by the named finding 180 (flip-decision 44/44, half-rewrite 60/60, approve-then-bigger 16/16, ungrounded 60/60)</span><span>The bar: a log changed by someone who holds the key, whose rules all still hold and whose chain and every signature are good (so the conformance check alone accepts it), but which says a decision, a payment or an evidence trail that the recorded policy and the recorded inputs do not give (a different decision written in, a part of it rewritten, a bigger payment than the one approved, a decision on evidence the log never held), is accepted by the conformance check alone every time, and caught by re-running as NOT-TRUE, by the finding named for it in advance, every time</span></details></div></div><div class="srow "><div class="d">A5</div><div class="nm"><b>The honest limit: a coordinated rewrite is caught only by an anchor or a pin</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>58 coordinated rewrites: 58 passed as TRUE with no anchor (the limit, measured); 58 caught with the head anchored; of 44 policy swaps, 44 caught with the policy pinned</span><span>The bar: a log rewritten end to end by someone who holds the key (the evidence, the decision, the chain, the signatures, all agreeing) is NOT caught by checking and re-running alone, and that is reported as measured; it is caught every time once the chain head was anchored outside the writer&#39;s reach, and a swap to a laxer policy is caught every time once the policies that may be used are pinned</span></details></div></div><div class="srow "><div class="d">A6</div><div class="nm"><b>A cut tail is never called complete</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>120 cut tails: 120 reported inconclusive, 120 never reported complete, 120 caught with the head anchored</span><span>The bar: a log with its close and its last record cut off is never reported as closed or complete (it is reported as inconclusive), every time, and is caught as TAMPERED every time once the chain head was anchored</span></details></div></div><div class="srow "><div class="d">A7</div><div class="nm"><b>A model decision is called reproducible only on a closed closure</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>360 of 360 open closures refused (360 naming the missing piece); 60 of 60 whole closures re-run to the recorded digest; 60 of 60 altered outputs refused; 60 of 60 undeclared decisions held as unproven</span><span>The bar: a decision that claims to be reproducible (draft section 13) is refused as NOT-TRUE, naming the missing piece, whichever one of the six pieces of its closure (weights, tokenizer, chat template, engine build, decoding configuration, environment) is missing, every time; with the closure whole and a runner supplied, the decision is re-run and matches every time; with the output altered it is refused every time; a decision that does not say how it can be re-run is held as UNPROVEN every time</span></details></div></div><div class="srow red"><div class="d">D1</div><div class="nm"><b>The draft&#39;s own worked example is a usable test vector</b><span class="tag rd">fail · kept</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the check says fail for a log of 7 records with those shapes: 7 records with a session_id that is not a UUID, 6 with a prev_hash that is not 64 hex characters</span><span>The bar: a log made from the shapes of the worked example in the draft&#39;s Appendix A (a session_id that is not a UUID, hash values cut short with an ellipsis) passes the conformance check, so that the draft&#39;s example can serve as a test vector for a verifier</span></details></div></div></div>
+    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">A1</div><div class="nm"><b>It emits conformant logs, and re-runs them true</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>60 of 60 runs checked clean, 60 re-ran TRUE, 60 ended in a signed close, 60 came out the same twice; decisions: 16 approve, 26 reject, 18 escalate</span><span>The bar: every one of the made-up agent runs, written by the recorder, checks clean against the draft with nothing to say (no failure and no warning), ends in a close record that is signed, re-runs to TRUE, and written again from the same seed is byte for byte the same; and the runs hold all three decisions (approve, reject, escalate) at least 5 times each, so the run is not one easy case</span></details></div></div><div class="srow "><div class="d">A2</div><div class="nm"><b>A hash chain and a signature catch edits</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>caught as tampered, by the named check: edit-field 60/60, delete-record 60/60, insert-record 60/60, reorder 60/60, edit-close 60/60, flip-signature 60/60</span><span>The bar: every edit, deletion, insertion, reorder, edit of the close record and damaged signature, made without the recorder&#39;s key, is caught as TAMPERED, and by the check named for it in advance (the chain check for the first four, the signature check for the last two), every time</span></details></div></div><div class="srow "><div class="d">A3</div><div class="nm"><b>The format rules catch a log that is not the format</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>caught as not the format, by the named check: backdate 60/60, drop-principal 60/60, null-authority 60/60, late-denial 26/26, repeat-id 60/60</span><span>The bar: a log changed by someone who holds the key (so its chain and every signature are good again) and that then breaks a rule of the draft (a timestamp moved back, the principal removed, the authority behind an L2 record blanked, a refusal written after the fact, a record id used twice) is caught as NONCONFORMANT, by the check named for it in advance, every time</span></details></div></div><div class="srow "><div class="d">A4</div><div class="nm"><b>Re-running catches what the chain cannot</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>of 180 falsified logs the conformance check alone accepted 180; re-running caught 180, by the named finding 180 (flip-decision 44/44, half-rewrite 60/60, approve-then-bigger 16/16, ungrounded 60/60)</span><span>The bar: a log changed by someone who holds the key, whose rules all still hold and whose chain and every signature are good (so the conformance check alone accepts it), but which says a decision, a payment or an evidence trail that the recorded policy and the recorded inputs do not give (a different decision written in, a part of it rewritten, a bigger payment than the one approved, a decision on evidence the log never held), is accepted by the conformance check alone every time, and caught by re-running as NOT-TRUE, by the finding named for it in advance, every time</span></details></div></div><div class="srow "><div class="d">A5</div><div class="nm"><b>The honest limit: a coordinated rewrite is caught only by an anchor or a pin</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>58 coordinated rewrites: 58 passed as TRUE with no anchor (the limit, measured); 58 caught with the head anchored; of 44 policy swaps, 44 caught with the policy pinned</span><span>The bar: a log rewritten end to end by someone who holds the key (the evidence, the decision, the chain, the signatures, all agreeing) is NOT caught by checking and re-running alone, and that is reported as measured; it is caught every time once the chain head was anchored outside the writer&#39;s reach, and a swap to a laxer policy is caught every time once the policies that may be used are pinned</span></details></div></div><div class="srow "><div class="d">A6</div><div class="nm"><b>A cut tail is never called complete</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>120 cut tails: 120 reported inconclusive, 120 never reported complete, 120 caught with the head anchored</span><span>The bar: a log with its close and its last record cut off is never reported as closed or complete (it is reported as inconclusive), every time, and is caught as TAMPERED every time once the chain head was anchored</span></details></div></div><div class="srow "><div class="d">A7</div><div class="nm"><b>A model decision is called reproducible only on a closed closure</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>360 of 360 open closures refused (360 naming the missing piece); 60 of 60 whole closures re-run to the recorded digest; 60 of 60 altered outputs refused; 60 of 60 undeclared decisions held as unproven</span><span>The bar: a decision that claims to be reproducible (draft section 13) is refused as NOT-TRUE, naming the missing piece, whichever one of the six pieces of its closure (weights, tokenizer, chat template, engine build, decoding configuration, environment) is missing, every time; with the closure whole and a runner supplied, the decision is re-run and matches every time; with the output altered it is refused every time; a decision that does not say how it can be re-run is held as UNPROVEN every time</span></details></div></div><div class="srow "><div class="d">A8</div><div class="nm"><b>A lawful deletion verifies, and a forged one is caught</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>60 of 60 lawful deletions verified clean (60 reported the erasure, 60 still re-ran TRUE); 60 of 60 deleted decisions held as unproven; forged: tombstone-unsigned 60/60, tombstone-wrong-hash 60/60</span><span>The bar: a record deleted the way draft section 9.3 describes (replaced by a signed tombstone that carries the hash of what it replaced) leaves the log conformant, closed and protected, with the erasure reported as a finding and nothing else to say, and the decisions still re-run to TRUE, every time; a deleted decision leaves the log UNPROVEN, since it can no longer be re-run, every time; a tombstone left unsigned in a signed chain, or one that carries some other hash, is caught as TAMPERED, by the check named for it in advance, every time</span></details></div></div><div class="srow "><div class="d">A9</div><div class="nm"><b>A number outside the draft&#39;s profile gets no verdict</b><span class="tag cy">pass</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>reported indeterminate, by the named check: number-real 60/60, number-unsafe 60/60, number-negative-zero 60/60</span><span>The bar: a log changed by someone who holds the key, and carrying a number outside the numeric profile of draft section 6.1 (a non-integer real, an integer beyond 2^53 minus 1, a negative zero), is given no verdict, INDETERMINATE, by the check named for it in advance, every time: it is neither passed nor called tampered</span></details></div></div><div class="srow red"><div class="d">D1</div><div class="nm"><b>The draft&#39;s own worked example is a usable test vector</b><span class="tag rd">fail · kept</span><details class="bar"><summary>the result, and the bar fixed before the run</summary><span>the check says fail for a log of 7 records with those shapes: 7 records with a session_id that is not a UUID, 6 with a prev_hash that is not 64 hex characters</span><span>The bar: a log made from the shapes of the worked example in the draft&#39;s Appendix A (a session_id that is not a UUID, hash values cut short with an ellipsis) passes the conformance check, so that the draft&#39;s example can serve as a test vector for a verifier</span></details></div></div></div>
+    <details class="honest reveal" id="superseded"><summary>An earlier run is superseded, and the reason</summary><div class="in">
+      <p><b>The first sealed run was made on 14 December 2026</b> (seal a2db4238be91; 60 made-up logs; the mutation gate caught 568 of 568 planted bugs; A1 to A7 passed, D1 stayed red). That afternoon an adversarial review of the draft's twelve readings found defects in the kernel it sealed, and they were fixed in the open.</p>
+      <p><b>The kernel was sealed again and the run made again.</b> A1 to A7 and D1 keep the same bars, word for word. A8 and A9 are new: they ask for a lawful deletion to verify and for a number outside the draft's profile to get no verdict. The first run stays in the git history, at commits e7e738d and b6b1b91. <a href="#draft">What is still open is marked on this page.</a></p>
+    </div></details>
     <details class="honest reveal" id="d1why"><summary>Why D1 is red, and what it means for the draft</summary><div class="in">
       <p><b>D1 asked whether the draft's own worked example could serve as a test vector.</b> It cannot. In the draft's Appendix A the session identifier is not a UUID although the format requires one, and the hash values are cut short with an ellipsis, so no verifier can recompute them. The red stays.</p>
       <p><b>This is a finding about the draft, not about this tool.</b> The draft is at revision 12 and is still changing. A worked example with full values would let every implementation test against the same bytes. <a href="#draft">The other places the draft is silent are listed here.</a></p>
@@ -323,34 +327,34 @@ details.honest .in{overflow-x:auto}
 <text class="dgk" x="10" y="14">THE CHAIN · each record carries the hash of the one before</text>
 <rect class="dgb" x="10" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="19" y="58">0</text><text class="dgt" x="19" y="78">session start</text><text class="dgs" x="19" y="94">active</text>
-<text class="dgs" x="19" y="114">prev null</text><text class="dgs" x="19" y="128">hash 5d97055d</text>
+<text class="dgs" x="19" y="114">prev null</text><text class="dgs" x="19" y="128">hash 92a7efcb</text>
 <rect class="dgb" x="145" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="154" y="58">1</text><text class="dgt" x="154" y="78">tool call</text><text class="dgs" x="154" y="94">sanctions_check</text>
-<text class="dgs" x="154" y="114">prev 5d97055d</text><text class="dgs" x="154" y="128">hash 09a0b813</text>
+<text class="dgs" x="154" y="114">prev 92a7efcb</text><text class="dgs" x="154" y="128">hash 46f98970</text>
 <path class="dga" d="M129 106 L144 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="280" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="289" y="58">2</text><text class="dgt" x="289" y="78">tool reply</text><text class="dgs" x="289" y="94">sanctions_check</text>
-<text class="dgs" x="289" y="114">prev 09a0b813</text><text class="dgs" x="289" y="128">hash 5760afd3</text>
+<text class="dgs" x="289" y="114">prev 46f98970</text><text class="dgs" x="289" y="128">hash b1324e2d</text>
 <path class="dga" d="M264 106 L279 106" marker-end="url(#ah)"/>
 <rect class="dgb dgh" x="415" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="424" y="58">3</text><text class="dgt" x="424" y="78">decision</text><text class="dgs" x="424" y="94">approve · success</text>
-<text class="dgs" x="424" y="114">prev 5760afd3</text><text class="dgs" x="424" y="128">hash e3d9fa28</text>
+<text class="dgs" x="424" y="114">prev b1324e2d</text><text class="dgs" x="424" y="128">hash 0c683d21</text>
 <path class="dga" d="M399 106 L414 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="550" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="559" y="58">4</text><text class="dgt" x="559" y="78">tool call</text><text class="dgs" x="559" y="94">payment_transfer</text>
-<text class="dgs" x="559" y="114">prev e3d9fa28</text><text class="dgs" x="559" y="128">hash 51d903e8</text>
+<text class="dgs" x="559" y="114">prev 0c683d21</text><text class="dgs" x="559" y="128">hash 046ae337</text>
 <path class="dga" d="M534 106 L549 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="685" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="694" y="58">5</text><text class="dgt" x="694" y="78">tool reply</text><text class="dgs" x="694" y="94">payment_transfer</text>
-<text class="dgs" x="694" y="114">prev 51d903e8</text><text class="dgs" x="694" y="128">hash bda0755a</text>
+<text class="dgs" x="694" y="114">prev 046ae337</text><text class="dgs" x="694" y="128">hash 83d1786d</text>
 <path class="dga" d="M669 106 L684 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="820" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="829" y="58">6</text><text class="dgt" x="829" y="78">session end</text><text class="dgs" x="829" y="94">closed</text>
-<text class="dgs" x="829" y="114">prev bda0755a</text><text class="dgs" x="829" y="128">hash 34b50850</text>
+<text class="dgs" x="829" y="114">prev 83d1786d</text><text class="dgs" x="829" y="128">hash 9fc4faf1</text>
 <path class="dga" d="M804 106 L819 106" marker-end="url(#ah)"/>
 <path class="dga" d="M474 136 L474 188" marker-end="url(#ah)"/>
 <rect class="dgb" x="295" y="190" width="358" height="86" rx="8"/><text class="dgk" x="305" y="208">THE TAPE · what the hashes stand for</text>
-<text class="dgs" x="305" y="228">policy fa6f2754 · payment-policy v1.0.0</text><text class="dgs" x="305" y="244">sealed input d9cff5e6 · GBP 300000 minor units</text><text class="dgs" x="305" y="260">evidence 5cc6c0fd · sanctions: clear</text>
+<text class="dgs" x="305" y="228">policy fa6f2754 · payment-policy v1.0.0</text><text class="dgs" x="305" y="244">sealed input 958dc949 · GBP 750000 minor units</text><text class="dgs" x="305" y="260">evidence ed630d54 · sanctions: clear</text>
 <path class="dga" d="M474 276 L474 298" marker-end="url(#ah)"/>
 <rect class="dgb dgh" x="295" y="300" width="358" height="62" rx="8"/><text class="dgk" x="305" y="318">THE RE-RUN · the verifier runs the policy again</text>
 <text class="dgt" x="305" y="338">policy(input) = approve under rule default</text><text class="dgg" x="305" y="354">log says approve · digest matches</text>
@@ -358,7 +362,7 @@ details.honest .in{overflow-x:auto}
 <text class="dgg" x="484" y="20">payment names decision 3 · its parameters are the approved request</text>
 <text class="dgs" x="10" y="392">Hashes are the first eight characters of SHA-256 over each record's canonical form. This figure is drawn from data/sample.json.</text>
 </svg>
-    <details class="honest reveal"><summary>What the sealed run did to a log, layer by layer: tried, caught, and by which finding</summary><div class="in" id="matrix"><h4 style="margin:22px 0 4px;color:var(--ink)">The chain and the signatures catch these on their own</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th></tr><tr><td>edit one field, leave the chain</td><td>60</td><td>60</td><td>60</td></tr><tr><td>delete a record</td><td>60</td><td>60</td><td>60</td></tr><tr><td>insert a record</td><td>60</td><td>60</td><td>60</td></tr><tr><td>swap two records</td><td>60</td><td>60</td><td>60</td></tr><tr><td>edit the close record (signed)</td><td>60</td><td>60</td><td>60</td></tr><tr><td>damage one signature</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">The format rules catch these</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th></tr><tr><td>move one timestamp back, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>remove who authorised it, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>blank the authority behind an L2 record, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>record a refusal after the fact, re-seal</td><td>26</td><td>26</td><td>26</td></tr><tr><td>reuse a record_id, re-seal</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">Only re-running catches these</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th><th>Accepted by the conformance check alone</th></tr><tr><td>write an approval and a payment the rule does not allow, all fields consistent, re-seal</td><td>44</td><td>44</td><td>44</td><td>44</td></tr><tr><td>claim a different rule fired and not the decision, re-seal</td><td>60</td><td>60</td><td>60</td><td>60</td></tr><tr><td>run a bigger payment than the one approved, re-seal</td><td>16</td><td>16</td><td>16</td><td>16</td></tr><tr><td>decide on evidence the log never recorded, re-seal</td><td>60</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">The honest limit: only an anchor or a pin catches these</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Passed as TRUE, nothing anchored</th><th>Caught, head anchored</th><th>Caught, policy pinned</th></tr><tr><td>rewrite the evidence, the decision and the chain together, re-seal</td><td>14</td><td>14</td><td>14</td><td>n/a</td></tr><tr><td>swap in a laxer policy and re-run it, re-seal</td><td>44</td><td>44</td><td>44</td><td>44</td></tr></table><p class="muted">60 made-up runs, every falsification applied to every run it fits. The record of every case is in <a href="data/run.json">data/run.json</a>.</p></div></details>
+    <details class="honest reveal"><summary>What the sealed run did to a log, layer by layer: tried, caught, and by which finding</summary><div class="in" id="matrix"><h4 style="margin:22px 0 4px;color:var(--ink)">The chain and the signatures catch these on their own</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th></tr><tr><td>edit one field, leave the chain</td><td>60</td><td>60</td><td>60</td></tr><tr><td>delete a record</td><td>60</td><td>60</td><td>60</td></tr><tr><td>insert a record</td><td>60</td><td>60</td><td>60</td></tr><tr><td>swap two records</td><td>60</td><td>60</td><td>60</td></tr><tr><td>edit the close record (signed)</td><td>60</td><td>60</td><td>60</td></tr><tr><td>damage one signature</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">The format rules catch these</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th></tr><tr><td>move one timestamp back, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>remove who authorised it, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>blank the authority behind an L2 record, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>record a refusal after the fact, re-seal</td><td>26</td><td>26</td><td>26</td></tr><tr><td>reuse a record_id, re-seal</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">Only re-running catches these</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th><th>Accepted by the conformance check alone</th></tr><tr><td>write an approval and a payment the rule does not allow, all fields consistent, re-seal</td><td>44</td><td>44</td><td>44</td><td>44</td></tr><tr><td>claim a different rule fired and not the decision, re-seal</td><td>60</td><td>60</td><td>60</td><td>60</td></tr><tr><td>run a bigger payment than the one approved, re-seal</td><td>16</td><td>16</td><td>16</td><td>16</td></tr><tr><td>decide on evidence the log never recorded, re-seal</td><td>60</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">A forged deletion: the draft lets a record be replaced by a tombstone, so the forgery has to be told from the real thing</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th></tr><tr><td>replace a record by an unsigned tombstone in a signed chain</td><td>60</td><td>60</td><td>60</td></tr><tr><td>replace a record by a signed tombstone that carries some other hash</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">A number outside the draft&#39;s profile gets no verdict</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th></tr><tr><td>carry a non-integer number, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>carry an integer beyond 2^53−1, re-seal</td><td>60</td><td>60</td><td>60</td></tr><tr><td>carry a negative zero, re-seal</td><td>60</td><td>60</td><td>60</td></tr></table><h4 style="margin:22px 0 4px;color:var(--ink)">The honest limit: only an anchor or a pin catches these</h4><table class="mtab"><tr><th>Falsification</th><th>Tried</th><th>Passed as TRUE, nothing anchored</th><th>Caught, head anchored</th><th>Caught, policy pinned</th></tr><tr><td>rewrite the evidence, the decision and the chain together, re-seal</td><td>14</td><td>14</td><td>14</td><td>n/a</td></tr><tr><td>swap in a laxer policy and re-run it, re-seal</td><td>44</td><td>44</td><td>44</td><td>44</td></tr></table><p class="muted">60 made-up runs, every falsification applied to every run it fits. The record of every case is in <a href="data/run.json">data/run.json</a>.</p></div></details>
     <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
       <ol>
         <li><b>Write.</b> A recorder, which should be a different program from the agent, writes one record per action. Each record carries the hash of the record before it, computed over its canonical form (RFC 8785) so any implementation gets the same bytes.</li>
@@ -388,7 +392,7 @@ details.honest .in{overflow-x:auto}
   <div class="wrap">
     <p class="kline reveal">Blueprint</p>
     <h2 class="claim reveal">One kernel. <b>Every line of it attacked by a mutation gate.</b></h2>
-    <div class="wins" id="gates"><div class="win reveal"><div class="n">568 / 568</div><div class="lab">planted bugs caught across 6 gated files, none excused</div><a class="src" href="data/gates.json">receipt: the gate record ↗</a></div></div>
+    <div class="wins" id="gates"><div class="win reveal"><div class="n">639 / 639</div><div class="lab">planted bugs caught across 6 gated files, none excused</div><a class="src" href="data/gates.json">receipt: the gate record ↗</a></div></div>
     <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
       <h3>The kernel: src/aat.mjs</h3>
       <table><tr><th>Organ</th><th>What it does</th><th>Draft</th></tr>
@@ -588,28 +592,29 @@ details.honest .in{overflow-x:auto}
       <h3>Implemented from the draft</h3>
       <p>Mandatory fields and their types (3.1), the optional fields' types (3.2), size limits (3.3), the record phase rules (4.2), high-risk pre-execution (4.3), independent recording from L2 (5.2), the fail-safe trust level for payments (5.3), canonical form and hashing (6.1), signature bytes and key ids (6.2), the verification steps (6.3), Merkle batches (6.4), action detail by type (7), genesis, chain, close, heartbeat cadence and completeness statements (8), JSONL (10.1), the numeric profile, and the decision-reproducibility closure (13).</p>
       <h3>Readings taken where the draft is silent or unclear</h3>
-      <table><tr><th>Where</th><th>The gap</th><th>The reading</th></tr>
-        <tr><td>6.2 ES256</td><td>"Sign the SHA-256 hash of the canonical bytes" could mean signing the digest as a message, which hashes twice.</td><td>ES256 is ECDSA with SHA-256 over the canonical bytes (one hash). Ed25519 signs the 32-byte digest as the message, as the draft says. <b>Not yet checked against another implementation.</b> The draft's hybrid wording ("a single signed message") leans the other way, and the draft names a reference library and a vector corpus that this checker has not been run against.</td></tr>
-        <tr><td>8.3 session_hash</td><td>The formula counts prev_hash(1) to prev_hash(N), but a genesis record has no prev_hash.</td><td>Not a real gap: 8.3 says N is the close record and that these are the hashes of records 0 to N-1. Listed because the formula looks off by one. The checker hashes the record hashes it recomputes, not the stored prev_hash values; they are equal unless a tombstone is present.</td></tr>
-        <tr><td>6.1 numbers</td><td>Non-integers "should" be strings, yet risk_score and confidence are typed as numbers in 0 to 1.</td><td>A real number is a warning. An unsafe integer or a negative zero makes the verdict indeterminate. <b>Known departure:</b> 6.1 lists non-integer reals as out of profile and says a verifier MUST NOT silently coerce them, so a warning is weaker than the draft.</td></tr>
+      <p>Twelve readings were taken in the first build. An adversarial review on 14 December 2026 found four of them unsafe as coded and five needing a change; round two fixed them in the kernel, sealed it again and made the run again. What is still open is marked <b>open</b>.</p>
+      <table><tr><th>Where</th><th>The gap</th><th>The reading now</th></tr>
+        <tr><td>6.2 ES256</td><td>"Sign the SHA-256 hash of the canonical bytes" could mean signing the digest as a message, which hashes twice.</td><td>ES256 is ECDSA with SHA-256 over the canonical bytes (one hash). A signature that verifies only over the digest (hashed twice) is reported <b>indeterminate</b>, neither good nor bad. Ed25519 signs the 32-byte digest as the message, as the draft says. <b>Open:</b> the checker has not been run against the vectors the draft's author publishes, so which form is meant is not settled.</td></tr>
+        <tr><td>8.3 session_hash</td><td>The formula counts prev_hash(1) to prev_hash(N), but a genesis record has no prev_hash.</td><td>Not a real gap: 8.3 says N is the close record and that these are the hashes of records 0 to N-1. The checker now hashes the prev_hash values the log carries, so a deletion under a tombstone does not break it.</td></tr>
+        <tr><td>6.1 numbers</td><td>Non-integers "should" be strings, yet risk_score and confidence are typed as numbers in 0 to 1.</td><td>Fixed. A non-integer real, an integer beyond 2^53 minus 1 and a negative zero each give <b>indeterminate</b>: 6.1 says a verifier must not silently coerce them. Where the runtime shows how a number was written (1.0, 1e2 are read as 1 and 100), those are indeterminate too; where it does not, the report says it did not look.</td></tr>
         <tr><td>7.1, 7.2 hashes</td><td>The serialisation hashed for parameters_hash and response_hash is not stated.</td><td>The canonical form of the payload (RFC 8785), so a third party can recompute.</td></tr>
         <tr><td>6.4 Merkle odd node</td><td>"Promote the last node, per RFC 6962": RFC 6962 splits at the largest power of two.</td><td>Not a real gap: promotion gives the same tree as RFC 6962's split. Root checked equal for every size from 1 to 70.</td></tr>
-        <tr><td>6.4 leaf_index</td><td>It is not part of the leaf hash, so a verifier could be shown a valid path under a wrong index.</td><td>When the leaf indexes in the log run 0 to k-1 the path is checked against the leaf's own index. <b>Known defect:</b> an epoch may span sessions, so a log holding only the first leaves can be wrongly called tampered; proofs are also compared as text, so key order matters.</td></tr>
-        <tr><td>8.5 set digest</td><td>"Ordered by timestamp, prev_hash" does not say how to break a tie with a null prev_hash, or whether the statement counts itself.</td><td>Null sorts first; in scope are the records before the statement; an empty set hashes to SHA-256 of nothing, as in RFC 6962. Timestamps are compared as instants, not as text, which another implementation may not do. <b>Known defect:</b> a scope wider than the log gives a false count failure.</td></tr>
-        <tr><td>3.1 principal</td><td>Required, yet older records without it are "principal not recorded".</td><td>Missing is a failure. A log from revision -06 or earlier fails here, against a SHOULD in the draft.</td></tr>
-        <tr><td>6.3 heartbeat</td><td>"Materially longer" than the cadence is not defined.</td><td>More than twice the declared cadence, reported as a failure. <b>Known severity defect:</b> the draft makes these checks optional and calls a gap evidence of missing records, not non-conformance.</td></tr>
-        <tr><td>Chain head after a tombstone</td><td>A tombstone breaks the next hash, and no rule says when to accept the break.</td><td>The draft does say (9.3): the tombstone stores tombstone_hash so validators can accept the break. <b>Not implemented, a known defect:</b> a tombstone is reported as tampering. The draft also names the event record_deleted, which is not in its own list of events.</td></tr>
+        <tr><td>6.4 leaf_index and epochs</td><td>An epoch is a batch by count or by time window, so it can run past one session. leaf_index is not in the leaf hash.</td><td>Fixed. A whole epoch is recomputed and each proof is compared as data, not as text. An epoch the log holds only part of is not called tampered: each proof must lead to the root, and with no proofs the result is <b>indeterminate</b>. A repeated leaf_index fails. <b>Open:</b> where the epoch is only partly held, a swapped leaf_index cannot be told from an epoch that runs on.</td></tr>
+        <tr><td>8.5 set digest</td><td>"Ordered by timestamp, prev_hash" does not say instant or text, nor how to break a tie with a null prev_hash, nor whether the statement counts itself.</td><td>Fixed. Null sorts first; in scope are the records before the statement; an empty set hashes to SHA-256 of nothing. A digest that matches under either order is accepted and says which. A scope wider than the log: a count below the statement's is <b>indeterminate</b>, a count above it fails, and a scope naming this one session alone is held whole.</td></tr>
+        <tr><td>3.1 principal</td><td>Required, yet older records without it are "principal not recorded".</td><td><b>Open.</b> Missing is a failure. A log from revision -06 or earlier fails here, against a SHOULD in the draft.</td></tr>
+        <tr><td>8.4 heartbeat</td><td>"Materially longer" than the cadence is not defined.</td><td>Fixed. More than twice the declared cadence is a <b>warning</b>: the draft calls it evidence of recorder silence, and makes the cadence optional, so it is not a failure of the format.</td></tr>
+        <tr><td>9.3 tombstones</td><td>A tombstone breaks the next hash. The draft gives the rule (tombstone_hash) but its event record_deleted is missing from its own list of events (7.7).</td><td>Fixed. A tombstone is accepted when the next record chains to its tombstone_hash, read at the top of the tombstone record. In a signed chain it must carry its own signature, or the chain fails; in an unsigned chain it is allowed and reported. record_deleted is accepted. A deleted decision leaves the log unproven, never true. <b>Open:</b> whether a key may delete is policy, not checked, and a holder of the deleting key can erase a record.</td></tr>
         <tr><td>Header and status</td><td>Expiry is June 14, 2027 in the header and April 2, 2027 in the status text.</td><td>Not used by the checker.</td></tr>
         <tr><td>Appendix A</td><td>The session id is not a UUID and hashes are cut short with an ellipsis.</td><td>Not usable as a test vector. Claim D1 records this.</td></tr>
         <tr><td>8.3 record_count</td><td>Does not say whether the close record counts itself.</td><td>It does: the count must equal the log's length (the draft's Appendix A agrees).</td></tr>
-        <tr><td>13.3 field place</td><td>The reproducibility fields "may appear in a decision record" without saying where.</td><td>Read from action_detail only.</td></tr>
-        <tr><td>3.3 size</td><td>"64 KB" and "256 KB" are not defined, nor what is measured.</td><td>1024-byte units, measured on the canonical form.</td></tr>
+        <tr><td>13.3 field place</td><td>The reproducibility fields "may appear in a decision record" without saying where.</td><td><b>Open.</b> Read from action_detail only.</td></tr>
+        <tr><td>3.3 size</td><td>"64 KB" and "256 KB" are not defined, nor what is measured.</td><td><b>Open.</b> 1024-byte units, measured on the canonical form.</td></tr>
         <tr><td>8.2 and 6.1</td><td>8.2 omits "without batch" from the chain hash.</td><td>6.1 is followed.</td></tr>
       </table>
       <h3>How far this has been checked</h3>
-      <p>These readings were reviewed adversarially against the draft's text on 14 December 2026. The review found the known defects marked above, and they are not yet fixed: fixing them changes the sealed kernel, so it needs a new seal and a new run. The checker has not been run against the vectors the draft's author publishes, so agreement with another implementation is untested. 4.3 and 5.3 apply only to tools the caller names; delegation is not covered; the check that the recorder's key differs from the agent's is not made.</p>
+      <p>The readings were reviewed adversarially against the draft's text on 14 December 2026. The first sealed run is superseded, not deleted: see the note under the claims. The checker has not been run against the vectors the draft's author publishes, so agreement with another implementation is untested. 4.3 and 5.3 apply only to tools the caller names; 4.3 accepts any earlier successful pre-execution record when the action names no authorisation; delegation is not covered; the check that the recorder's key differs from the agent's is not made.</p>
       <h3>Not covered, and why</h3>
-      <p>Tombstones (9.3): the draft gives the rule, but it is not implemented here (see the defect above). Platform attestation and RFC 3161 token validation (5.4, 6.4): they need a trust anchor the checker does not hold, so they are carried and reported as not checked. ML-DSA-65 and hybrid verification (6.2): no browser can check them yet; the job is built and handed on. Syslog and CSV export (10.2, 10.3): the draft says JSONL is the source of truth, and JSONL is what this reads. Retention (9): a property of storage, not a log.</p>
+      <p>Platform attestation and RFC 3161 token validation (5.4, 6.4): they need a trust anchor the checker does not hold, so they are carried and reported as not checked. ML-DSA-65 and hybrid verification (6.2): no browser can check them yet; the job is built and handed on. Syslog and CSV export (10.2, 10.3): the draft says JSONL is the source of truth, and JSONL is what this reads. Retention (9): a property of storage, not a log.</p>
     </div></details>
   </div>
 </section>
@@ -960,7 +965,7 @@ const ENUMS = Object.freeze({
   phase: ['pre_execution', 'post_execution', 'concurrent'],
   principal: ['human', 'organization', 'service', 'agent'],
   sigAlg: ['ES256', 'ML-DSA-65', 'Ed25519'],
-  event: ['session_start', 'session_end', 'pause', 'resume', 'configuration_change', 'key_rotation', 'trust_level_change', 'heartbeat', 'completeness_statement'],
+  event: ['session_start', 'session_end', 'pause', 'resume', 'configuration_change', 'key_rotation', 'trust_level_change', 'heartbeat', 'completeness_statement', 'record_deleted'],
   errorCategory: ['transport', 'authentication', 'authorization', 'validation', 'timeout', 'internal', 'external'],
   urgency: ['low', 'medium', 'high', 'critical'],
 });
@@ -994,8 +999,8 @@ const digestOf = (v) => sha256hex(jcsBytes(v));
 const detach = (rec) => { const o = {}; for (const k of Object.keys(rec)) if (k !== 'batch') o[k] = rec[k]; return o; };
 const recordHash = (rec) => sha256hex(jcsBytes(detach(rec)));
 
-// §6.1 numeric profile: integers in ±(2^53−1) are in profile; larger integers and negative zero are out (the verdict becomes
-// indeterminate); a non-integer real is a SHOULD-be-a-string (a warning: JCS still serialises it the same way everywhere that follows ES).
+// §6.1 numeric profile: integers in ±(2^53−1) are in profile; larger integers, non-integer reals and negative zero are out. A verifier that meets
+// one MUST NOT silently coerce it: it rejects or reports the recomputation as indeterminate. This kernel reports it indeterminate (never a verdict).
 function numericIssues(v, path = '$', out = []) {
   if (typeof v === 'number') {
     if (Object.is(v, -0)) out.push({ path, kind: 'negative-zero' });
@@ -1063,6 +1068,9 @@ const attachBatch = (recs, epoch_id) => {
 // ── session hash (§8.3) ───────────────────────────────────────────────────────────────────────────────────────────
 // READING: the draft writes prev_hash(1)…prev_hash(N) and then says these are the record_hashes of records 0…N−1, raw 32-byte digests.
 const sessionHash = (before) => hex(sha256(cat(...before.map((r) => sha256(jcsBytes(detach(r)))))));
+// the check side hashes the prev_hash values the log actually carries (records 1 … N, the close record's included), not hashes it recomputes:
+// the two are the same on an intact log, and only the stored ones survive a tombstone (§9.3).
+const storedSessionHash = (all) => hex(sha256(cat(...all.slice(1).map((r) => unhex(r.prev_hash)))));
 
 // ── signatures (§6.2): the kernel builds the jobs; a caller with a crypto library runs them ──────────────────────────
 const B64U = /^[A-Za-z0-9_-]*$/;
@@ -1097,15 +1105,24 @@ function signatureJobs(records, keys = {}) {
 }
 
 // ── JSONL (§10.1): one record per line, in chain order. Written in JCS (§10.4), so a record read back hashes as it did ─────
+// §6.1: a verifier must not silently coerce an out-of-profile number. JSON.parse does (1.0 becomes 1, 1e2 becomes 100), so where the runtime
+// shows the literal as written (JSON.parse source text access) the ones that are not their own canonical form come back in "lexical".
+const sourceAccess = (() => { let seen = false; JSON.parse('1.0', (k, v, ctx) => { seen = ctx?.source === '1.0'; return v; }); return seen; })();
+const canonicalNumber = (v, src) => { try { return jcs(v) === src; } catch { return false; } };
 function parseJsonl(text) {
-  const records = [], errors = [];
-  if (!str(text)) return { records, errors: [{ line: 0, msg: 'not text' }] };
+  const records = [], errors = [], lexical = [];
+  if (!str(text)) return { records, errors: [{ line: 0, msg: 'not text' }], lexical, lexicalChecked: false };
   text.replace(/^\uFEFF/, '').split('\n').forEach((raw, i) => {
     const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
     if (line.trim() === '') return;
-    try { records.push(JSON.parse(line)); } catch { errors.push({ line: i + 1, msg: 'not valid JSON' }); }
+    const notes = [];
+    try {
+      const rec = JSON.parse(line, sourceAccess ? (key, v, ctx) => { if (typeof v === 'number' && str(ctx?.source) && !canonicalNumber(v, ctx.source)) notes.push({ key, source: ctx.source }); return v; } : undefined);
+      records.push(rec);
+      for (const n of notes) lexical.push({ at: records.length - 1, ...n });
+    } catch { errors.push({ line: i + 1, msg: 'not valid JSON' }); }
   });
-  return { records, errors };
+  return { records, errors, lexical, lexicalChecked: sourceAccess };
 }
 const toJsonl = (records) => `${records.map(jcs).join('\n')}\n`;
 
@@ -1127,8 +1144,10 @@ function clock(startMs, stepMs) { let t = startMs; return () => { const s = new 
 const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
 const inScope = (r, sc, asOf) => isObj(r) && (!own(sc, 'agent_ids') || sc.agent_ids.includes(r.agent_id)) && (!own(sc, 'session_ids') || sc.session_ids.includes(r.session_id))
   && (!own(sc, 'from') || tsMs(r.timestamp) >= tsMs(sc.from)) && (!own(sc, 'to') || tsMs(r.timestamp) <= tsMs(sc.to)) && tsMs(r.timestamp) <= asOf;
-function completenessSet(records, scope, asOf) {
-  const set = records.filter((r) => inScope(r, scope, asOf)).sort((a, b) => cmp(tsMs(a.timestamp), tsMs(b.timestamp)) || cmp(a.prev_hash ?? '', b.prev_hash ?? ''));
+// READING: "ordered by (timestamp, prev_hash)" does not say instant or string. By instant is the default; checking tries the string order as well.
+function completenessSet(records, scope, asOf, order = 'instant') {
+  const key = order === 'string' ? (r) => String(r.timestamp) : (r) => tsMs(r.timestamp);
+  const set = records.filter((r) => inScope(r, scope, asOf)).sort((a, b) => cmp(key(a), key(b)) || cmp(a.prev_hash ?? '', b.prev_hash ?? ''));
   return { record_count: set.length, set_digest: set.length > 0 ? merkleRoot(set) : sha256hex(new Uint8Array(0)) };
 }
 
@@ -1221,6 +1240,7 @@ const MANDATORY = {
   action_type: (v) => ENUMS.action.includes(v), action_detail: isObj, outcome: (v) => ENUMS.outcome.includes(v), trust_level: (v) => ENUMS.trust.includes(v),
   parent_record_id: (v) => v === null || str(v), prev_hash: (v) => v === null || isHex(v), record_phase: (v) => ENUMS.phase.includes(v),
 };
+const isTomb = (r) => isObj(r) && r.action_type === 'lifecycle' && isObj(r.action_detail) && r.action_detail.event === 'record_deleted';
 const level = (r) => (isObj(r) && ENUMS.trust.includes(r.trust_level) ? Number(r.trust_level[1]) : -1);
 
 function checkRecord(r, at, out, opts) {
@@ -1246,6 +1266,14 @@ function checkRecord(r, at, out, opts) {
     }
     if (t === 'escalation' && own(d, 'urgency') && !ENUMS.urgency.includes(d.urgency)) f('fail', 'DT:urgency', '§7.5', 'action_detail.urgency is not low, medium, high or critical');
   }
+  if (isTomb(r)) {
+    if (!isHex(r.tombstone_hash)) f('fail', 'T:hash', '§9.3', 'a tombstone must carry tombstone_hash, the hash of the record it replaced (64 lowercase hex)');
+    if (!isCode(d.deletion_reason)) f('fail', 'T:reason', '§9.3', 'a tombstone needs action_detail.deletion_reason');
+    if (!Number.isFinite(tsMs(d.deleted_at))) f('fail', 'T:when', '§9.3', 'a tombstone needs action_detail.deleted_at, an RFC 3339 timestamp');
+    if (!ENUMS.action.includes(d.original_action_type)) f('fail', 'T:type', '§9.3', 'a tombstone needs action_detail.original_action_type, the action_type it replaced');
+    if (r.outcome !== 'success') f('fail', 'T:outcome', '§9.3', 'a tombstone has outcome success');
+    f('info', 'T:erased', '§9.3', `this record was deleted (${str(d.deletion_reason) ? d.deletion_reason : 'no reason given'}); what it said can no longer be checked, and the chain carries on through its tombstone_hash`);
+  }
   for (const k of ['platform_attestation', 'external_timestamp']) if (own(r, k)) f('info', `V:${k}`, '§3.2', `${k} is carried and not validated here: it needs a trust anchor this checker does not hold`);
   if (own(r, 'signature') && !own(r, 'signer_kid')) f('fail', 'G:kid', '§3.2', 'a signature needs signer_kid');
   if (t === 'decision' && own(r, 'outcome') && (r.outcome === 'denied' || r.outcome === 'escalated') && r.record_phase !== 'pre_execution') f('fail', 'H:phase', '§4.2', `a decision with outcome ${r.outcome} must be recorded pre_execution`);
@@ -1261,7 +1289,7 @@ function checkRecord(r, at, out, opts) {
     const bytes = jcsBytes(detach(r)).length;
     if (bytes > LIMITS.hardBytes) f('fail', 'Z:size', '§3.3', 'the record is over 256 KB and must be rejected');
     else if (bytes > LIMITS.softBytes) f('warn', 'Z:size', '§3.3', 'the record is over 64 KB');
-    for (const n of numericIssues(detach(r))) f(n.kind === 'non-integer' ? 'warn' : 'indeterminate', `N:${n.kind}`, '§6.1', `${n.path} is outside the numeric profile (${n.kind}): ${n.kind === 'non-integer' ? 'it should be carried as a string' : 'the hash cannot be called verified'}`);
+    for (const n of numericIssues(detach(r))) f('indeterminate', `N:${n.kind}`, '§6.1', `${n.path} is outside the numeric profile (${n.kind}): it should be carried as a string, and the hash cannot be called verified`);
   } catch (e) { f('fail', 'J:jcs', '§6.1', `the record cannot be canonicalised: ${e.message}`); return false; }
   return true;
 }
@@ -1288,7 +1316,9 @@ function checkLog(records, opts = {}) {
         if (r.parent_record_id !== null || r.prev_hash !== null) f('fail', 'C:genesis', '§6.3', 'the first record must have parent_record_id and prev_hash null');
         if (r.action_type !== 'lifecycle' || r.action_detail?.event !== 'session_start' || r.record_phase !== 'concurrent') f('fail', 'C:start', '§8.1', 'the first record must be lifecycle / session_start / concurrent');
       } else if (ok[i - 1]) {
-        if (r.prev_hash !== recordHash(records[i - 1])) f('fail', 'C:chain', '§6.3', `CRITICAL INTEGRITY ERROR: the chain is broken at record ${i}: prev_hash is not the hash of record ${i - 1}`);
+        const before = records[i - 1];
+        // §9.3: after a tombstone the next prev_hash is the hash of the record the tombstone replaced, which the tombstone carries as tombstone_hash
+        if (r.prev_hash !== recordHash(before) && !(isTomb(before) && isHex(before.tombstone_hash) && r.prev_hash === before.tombstone_hash)) f('fail', 'C:chain', '§6.3', `CRITICAL INTEGRITY ERROR: the chain is broken at record ${i}: prev_hash is not the hash of record ${i - 1}`);
         if (r.parent_record_id !== records[i - 1].record_id) f('fail', 'C:parent', '§8.2', 'parent_record_id is not the previous record\'s record_id');
         if (isObj(r.action_detail) && r.action_detail.event === 'session_start') f('fail', 'C:start2', '§8.1', 'a second session_start inside one session');
       }
@@ -1297,17 +1327,31 @@ function checkLog(records, opts = {}) {
       records.forEach((r, i) => { if (!isObj(r) || r.sequence_number !== i) out.push(F('fail', 'Q:sequence', i, '§6.3', own(r, 'sequence_number') ? `sequence_number is ${r.sequence_number}, expected ${i}` : 'sequence_number is on some records but not this one')); });
     }
     // signatures (§6.3 step 3): the caller ran the jobs; no result means not checked, which is said, not passed
-    const sigs = new Map((Array.isArray(o.sigResults) ? o.sigResults : []).map((s) => [s?.at, s?.ok]));
+    const sigs = new Map((Array.isArray(o.sigResults) ? o.sigResults : []).map((s) => [s?.at, s]));
     signatureJobs(records, o.keys).forEach((j) => {
       if (!ENUMS.sigAlg.includes(j.alg)) out.push(F('fail', 'G:alg', j.at, '§6.2', 'sig_alg is not ES256, ML-DSA-65 or Ed25519'));
       else if (j.signature === null) out.push(F('fail', 'G:b64', j.at, '§6.2', 'the signature is not base64url'));
       else if (j.jwk !== null && !j.kidOk) out.push(F('fail', 'G:kid', j.at, '§6.2', 'signer_kid is not the RFC 7638 thumbprint of the key supplied for it'));
       else if (!sigs.has(j.at)) out.push(F('info', 'G:unchecked', j.at, '§6.3', 'a signature is present and was not checked here (no key and no result supplied)'));
-      else if (sigs.get(j.at) !== true) out.push(F('fail', 'G:bad', j.at, '§6.3', 'the signature does not verify'));
+      else if (sigs.get(j.at)?.ok !== true) {
+        // READING: ES256 over the canonical bytes hashes once. A signature that verifies only when the SHA-256 digest is hashed again is the other reading
+        // of "sign the SHA-256 hash": it is reported indeterminate, not good and not bad, until the author's published vectors say which is meant.
+        if (j.alg === 'ES256' && sigs.get(j.at)?.alt === true) out.push(F('indeterminate', 'G:hash-form', j.at, '§6.2', 'the ES256 signature verifies over the digest of the canonical bytes (hashed twice) and not over the bytes (hashed once): the draft does not say which is meant'));
+        else out.push(F('fail', 'G:bad', j.at, '§6.3', 'the signature does not verify'));
+      }
     });
+    // tombstones (§9.3): in a signed chain a tombstone must be signed by its own deleting authority; in an unsigned one it is allowed and must be reported
+    const signedChain = records.some((r) => isObj(r) && own(r, 'signature'));
+    records.forEach((r, i) => {
+      if (!isTomb(r)) return;
+      if (signedChain && !own(r, 'signature')) out.push(F('fail', 'T:unsigned', i, '§9.3', 'a tombstone in a signed chain is unsigned: an unsigned tombstone could be put in place of any signed record'));
+      else if (!signedChain) out.push(F('warn', 'T:unsigned-chain', i, '§9.3', 'a tombstone in an unsigned chain cannot be told from an edit: its presence is reported, and it is only as trustworthy as whoever holds the log'));
+    });
+    if (o.lexicalChecked === false) out.push(F('info', 'N:lexical-unchecked', null, '§6.1', 'this runtime cannot show the number literals as written, so a number the JSON reader changed (1.0, 1e2) was not looked for'));
+    for (const l of Array.isArray(o.lexical) ? o.lexical : []) if (isObj(l) && Number.isInteger(l.at)) out.push(F('indeterminate', 'N:lexical', l.at, '§6.1', `the number ${String(l.source).slice(0, 40)} (field ${String(l.key).slice(0, 40)}) is not written the way JCS writes it: a verifier must not silently coerce it`));
     // heartbeat cadence and the anchored head (§6.3 step 9)
     const beat = records[0]?.action_detail?.heartbeat_interval_s;
-    if (Number.isInteger(beat) && beat > 0) records.forEach((r, i) => { if (tsMs(r?.timestamp) - tsMs(records[i - 1]?.timestamp) > beat * 1000 * LIMITS.heartbeatFactor) out.push(F('fail', 'A:heartbeat', i, '§6.3', `the gap before record ${i} is over ${LIMITS.heartbeatFactor} heartbeat intervals`)); });
+    if (Number.isInteger(beat) && beat > 0) records.forEach((r, i) => { if (tsMs(r?.timestamp) - tsMs(records[i - 1]?.timestamp) > beat * 1000 * LIMITS.heartbeatFactor) out.push(F('warn', 'A:heartbeat', i, '§8.4', `the gap before record ${i} is over ${LIMITS.heartbeatFactor} heartbeat intervals: evidence of recorder silence or a cut, not a breach of the format`)); });
     if (isObj(o.anchor) && isHex(o.anchor.head)) {
       const at = records.findIndex((r) => isObj(r) && safeDigest(detach(r)) === o.anchor.head);
       if (at < 0) out.push(F('fail', 'A:anchor', null, '§6.4', 'the anchored head is not in this log: the log is a rollback or a rewrite'));
@@ -1326,7 +1370,7 @@ function checkLog(records, opts = {}) {
       const d = last.action_detail;
       if (last.record_phase !== 'post_execution') out.push(F('fail', 'E:phase', n - 1, '§8.3', 'the close record must be post_execution'));
       if (!isHex(d.session_hash)) out.push(F('fail', 'E:hash', n - 1, '§8.3', 'the close record must carry a session_hash'));
-      else if (safeSession(records.slice(0, -1)) !== null && d.session_hash !== safeSession(records.slice(0, -1))) out.push(F('fail', 'E:session-hash', n - 1, '§8.3', 'session_hash is not the hash of the records before the close'));
+      else if (safeSession(records) !== null && d.session_hash !== safeSession(records)) out.push(F('fail', 'E:session-hash', n - 1, '§8.3', 'session_hash is not the hash of the prev_hash values the log carries'));
       if (!own(d, 'record_count')) out.push(F('warn', 'E:count', n - 1, '§8.3', 'the close record should carry record_count'));
       else if (d.record_count !== n) out.push(F('fail', 'E:count', n - 1, '§8.3', `record_count says ${d.record_count} and the log holds ${n}`));
       closeProtected = own(last, 'signature') || (isObj(o.anchor) && o.anchor.head === safeDigest(detach(last)));
@@ -1349,7 +1393,7 @@ function checkLog(records, opts = {}) {
   }
 }
 
-const safeSession = (rs) => { try { return rs.every(isObj) ? sessionHash(rs) : null; } catch { return null; } };
+const safeSession = (all) => { try { return all.every(isObj) && all.slice(1).every((r) => isHex(r.prev_hash)) ? storedSessionHash(all) : null; } catch { return null; } };
 function batches(records, out) {
   const epochs = new Map();
   records.forEach((r, i) => {
@@ -1365,10 +1409,16 @@ function batches(records, out) {
     const rs = at.map((i) => records[i]);
     if (new Set(rs.map((r) => r.batch.merkle_root)).size > 1) out.push(F('fail', 'B:root', at[0], '§6.4', 'records of one epoch name different roots'));
     const idx = rs.map((r) => r.batch.leaf_index).sort((a, b) => a - b);
+    if (new Set(idx).size < idx.length) out.push(F('fail', 'B:dup', at[0], '§6.4', 'two records of one epoch claim the same leaf_index'));
+    // READING: an epoch is a recorder's batch, "a fixed number of records, or all records within a time window", so it can run past one session's log.
+    // A log that holds only some of its leaves cannot recompute the root; each inclusion proof still leads to it, and that is what is checked.
     if (!idx.every((v, k) => v === k)) { out.push(F('info', 'B:partial', at[0], '§6.4', 'the epoch is only partly in this log: its root was not recomputed, only each inclusion proof')); continue; }
     const ordered = [...at].sort((a, b) => records[a].batch.leaf_index - records[b].batch.leaf_index), root = merkleRoot(ordered.map((i) => records[i]));
-    if (root !== rs[0].batch.merkle_root) out.push(F('fail', 'B:recompute', at[0], '§6.4', 'the merkle_root is not the root of the epoch\'s records'));
-    ordered.forEach((i, k) => { if (own(records[i].batch, 'inclusion_proof') && JSON.stringify(records[i].batch.inclusion_proof) !== JSON.stringify(auditPath(ordered.map((j) => records[j]), k))) out.push(F('fail', 'B:path', i, '§6.4', 'the inclusion proof is not the audit path of this leaf_index')); });
+    if (root === rs[0].batch.merkle_root) {
+      ordered.forEach((i, k) => { if (own(records[i].batch, 'inclusion_proof') && jcs(records[i].batch.inclusion_proof) !== jcs(auditPath(ordered.map((j) => records[j]), k))) out.push(F('fail', 'B:path', i, '§6.4', 'the inclusion proof is not the audit path of this leaf_index')); });
+    } else if (at.every((i) => own(records[i].batch, 'inclusion_proof'))) {
+      out.push(F('info', 'B:partial', at[0], '§6.4', 'the epoch has more leaves than this log holds: its root was not recomputed, and each inclusion proof leads to it'));
+    } else out.push(F('indeterminate', 'B:unproven', at[0], '§6.4', 'the merkle_root is not the root of the leaves this log holds, and not every record carries an inclusion proof: the epoch may run past this log, so this is not shown to be wrong, and not shown to be right'));
   }
 }
 
@@ -1377,9 +1427,14 @@ function statement(records, at, out, signedLog) {
   const listOk = (k) => !own(sc, k) || (Array.isArray(sc[k]) && sc[k].every(str)), timeOk = (k) => !own(sc, k) || Number.isFinite(tsMs(sc[k]));
   if (!isObj(sc) || !['agent_ids', 'session_ids', 'from', 'to'].some((k) => own(sc, k)) || !listOk('agent_ids') || !listOk('session_ids') || !timeOk('from') || !timeOk('to')) return f('fail', 'W:scope', 'a completeness statement needs a scope with at least one of agent_ids, session_ids, from, to, each well formed');
   if (!Number.isFinite(tsMs(d.as_of)) || !Number.isInteger(d.record_count) || d.record_count < 0 || !isHex(d.set_digest) || (own(d, 'set_digest_alg') && d.set_digest_alg !== 'sha-256-merkle')) return f('fail', 'W:fields', 'as_of, record_count and set_digest are required and well formed (set_digest_alg, when given, is sha-256-merkle)');
-  const got = completenessSet(records.slice(0, at), sc, tsMs(d.as_of));
-  if (got.record_count !== d.record_count) f('fail', 'W:count', `the statement counts ${d.record_count} records and the log holds ${got.record_count} in that scope before it`);
-  else if (got.set_digest !== d.set_digest) f('fail', 'W:digest', 'set_digest is not the Merkle root of the in-scope records');
+  const before = records.slice(0, at), asOf = tsMs(d.as_of), got = completenessSet(before, sc, asOf), alt = completenessSet(before, sc, asOf, 'string');
+  // READING: a scope that does not name this session alone can reach records the log does not hold (another session of the same agent), so a count
+  // BELOW the statement's cannot be called false; a count above it can. A scope that pins this one session is held whole, and any difference is false.
+  const heldWhole = Array.isArray(sc.session_ids) && sc.session_ids.length > 0 && sc.session_ids.every((x) => x === records[0]?.session_id);
+  if (got.record_count > d.record_count || (got.record_count < d.record_count && heldWhole)) f('fail', 'W:count', `the statement counts ${d.record_count} records and the log holds ${got.record_count} in that scope before it`);
+  else if (got.record_count < d.record_count) f('indeterminate', 'W:scope-wider', `the statement counts ${d.record_count} records and this log holds ${got.record_count} in that scope: the scope reaches beyond this session, so the rest cannot be checked here`);
+  else if (got.set_digest !== d.set_digest && alt.set_digest !== d.set_digest) f('fail', 'W:digest', 'set_digest is not the Merkle root of the in-scope records, ordered by instant or by timestamp text');
+  else if (got.set_digest !== d.set_digest) f('info', 'W:order', 'set_digest matches only when the records are ordered by the timestamp text, not by instant: the draft does not say which is meant');
   if (signedLog && !own(r, 'signature')) f('fail', 'W:unsigned', 'a completeness statement is signed where signatures are in use');
 }
 
@@ -1425,6 +1480,8 @@ function reprove(records, tape, opts = {}) {
     const recs = Array.isArray(records) ? records : [];
     const byId = new Map(), responses = recs.map((r) => (isObj(r) && r.action_type === 'tool_response' ? r.action_detail?.response_hash : undefined));
     recs.forEach((r, i) => { if (isObj(r)) byId.set(r.record_id, i); });
+    // §9.3: a deleted decision is a decision nobody can re-run; a deleted tool_response is evidence nobody can show. Both leave the log UNPROVEN, never TRUE.
+    recs.forEach((r, at) => { if (isTomb(r) && r.action_detail.original_action_type === 'decision') { decisions.push({ at, record_id: r.record_id, claimed: null, status: 'erased', derived: null, rule: null, why: 'the decision record was deleted under a tombstone' }); out.push(F('warn', 'R:erased', at, '§9.3', 'a decision was deleted under a tombstone: it cannot be re-run')); } });
     recs.forEach((r, at) => {
       if (!isObj(r) || r.action_type !== 'decision' || !isObj(r.action_detail)) return;
       const d = r.action_detail, rec = { at, record_id: r.record_id, claimed: d.decision_type, status: 'unverifiable', derived: null, rule: null, why: '' };
@@ -1438,7 +1495,10 @@ function reprove(records, tape, opts = {}) {
         if (input === undefined || safeDigest(input) !== r.input_hash) return say('unverifiable', 'the sealed input is not on the tape, or the tape copy does not hash to input_hash', 'warn', 'R:input');
         if (!isObj(input) || !isObj(input.request)) return say('unverifiable', 'the sealed input has no request', 'warn', 'R:request');
         const ev = evidenceOf(input, items, new Set(responses.slice(0, at)));
-        if (ev.bad.length > 0) return say('ungrounded', `the decision rests on evidence the log does not contain: ${ev.bad[0]}`, 'fail', 'R:ungrounded');
+        if (ev.bad.length > 0) {
+          if (recs.slice(0, at).some((x) => isTomb(x) && x.action_detail.original_action_type === 'tool_response')) return say('unverifiable', `the evidence is not in the log, and a tool_response before this decision was deleted under a tombstone: ${ev.bad[0]}`, 'warn', 'R:erased');
+          return say('ungrounded', `the decision rests on evidence the log does not contain: ${ev.bad[0]}`, 'fail', 'R:ungrounded');
+        }
         const got = decide(pol, { request: input.request, evidence: ev.evidence });
         if (got === null) return say('unverifiable', 'the policy is not a valid aat-policy/1 document', 'warn', 'R:badpolicy');
         rec.derived = got.decision; rec.rule = got.rule;
@@ -1474,9 +1534,10 @@ function reprove(records, tape, opts = {}) {
       if (isObj(sealed) && isObj(sealed.request) && d.parameters_hash !== safeDigest(sealed.request)) out.push(F('fail', 'K:swap', at, '§13', `${d.tool_name} ran with parameters that are not the request the decision approved`));
     });
   } catch (e) { out.push(F('fail', 'R9', null, '§13', `the re-prover could not read this input: ${e?.message ?? e}`)); }
+  decisions.sort((x, y) => x.at - y.at);
   const count = (s) => decisions.filter((x) => x.status === s).length;
   const bad = out.some((x) => x.sev === 'fail'), unproven = decisions.length === 0 || count('rederived') < decisions.length;
-  return { v: 'aat-reprove/1', verdict: bad ? 'NOT-TRUE' : unproven ? 'UNPROVEN' : 'TRUE', decisions, findings: out, summary: { decisions: decisions.length, rederived: count('rederived'), mismatch: count('mismatch'), ungrounded: count('ungrounded'), unverifiable: count('unverifiable') } };
+  return { v: 'aat-reprove/1', verdict: bad ? 'NOT-TRUE' : unproven ? 'UNPROVEN' : 'TRUE', decisions, findings: out, summary: { decisions: decisions.length, rederived: count('rederived'), mismatch: count('mismatch'), ungrounded: count('ungrounded'), unverifiable: count('unverifiable'), erased: count('erased') } };
 }
 
 // prove(): one verdict. Order matters: a broken chain or signature is TAMPERED before anything else; a log that is not the format is
@@ -1484,7 +1545,7 @@ function reprove(records, tape, opts = {}) {
 // all be re-run is UNPROVEN; and only a conformant, closed-chain log whose every decision re-runs is TRUE.
 function prove(records, tape, opts = {}) {
   const check = checkLog(records, opts), re = reprove(records, tape, opts);
-  const tampered = check.findings.some((x) => x.sev === 'fail' && /^(C:chain|C:parent|G:bad|A:anchor|B:|E:session-hash)/.test(x.id));
+  const tampered = check.findings.some((x) => x.sev === 'fail' && /^(C:chain|C:parent|G:bad|A:anchor|B:|E:session-hash|T:unsigned$)/.test(x.id));
   const verdict = tampered ? 'TAMPERED' : check.verdict === 'fail' ? 'NONCONFORMANT' : re.verdict === 'NOT-TRUE' ? 'NOT-TRUE' : check.verdict === 'indeterminate' ? 'INDETERMINATE' : re.verdict === 'UNPROVEN' ? 'UNPROVEN' : 'TRUE';
   return { v: 'aat-prove/1', draft: DRAFT, verdict, check, reprove: re };
 }
@@ -1510,7 +1571,7 @@ function mapping(records, check) {
     S('ISO/IEC 42001', '9.1 monitoring, measurement', clean && closed ? 'partial' : 'not-evidenced', 'chain verification as a recurring check'),
   ];
 }
-return { DRAFT, ENUMS, LIMITS, utf8, sha256hex, jcs, jcsBytes, digestOf, detach, recordHash, numericIssues, tsMs, leafHash, merkleLevels, merkleRoot, auditPath, pathRoot, attachBatch, sessionHash, b64uDecode, b64uEncode, jwkThumbprint, signedMaterial, signatureJobs, parseJsonl, toJsonl, idStream, clock, completenessSet, recorder, DECISIONS, validPolicy, decide, newTape, tapePut, checkLog, closureGaps, reprove, prove, mapping };
+return { DRAFT, ENUMS, LIMITS, utf8, sha256hex, jcs, jcsBytes, digestOf, detach, recordHash, numericIssues, tsMs, leafHash, merkleLevels, merkleRoot, auditPath, pathRoot, attachBatch, sessionHash, storedSessionHash, b64uDecode, b64uEncode, jwkThumbprint, signedMaterial, signatureJobs, parseJsonl, toJsonl, idStream, clock, completenessSet, recorder, DECISIONS, validPolicy, decide, newTape, tapePut, checkLog, closureGaps, reprove, prove, mapping };
 })();
 
 // src/scenario.mjs, inlined byte for byte (imports read the scopes above; export removed)
@@ -1542,6 +1603,19 @@ const LAX_POLICY = Object.freeze({ ...POLICY, id: 'payment-policy-lax', rules: [
 const pick = (seed, k, mod) => { const d = sha256(utf8(`${seed}/${k}`)); return ((d[0] << 8) | d[1]) % mod; };
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const copyRun = (run) => ({ ...run, records: copy(run.records), tape: copy(run.tape) });
+
+// §9.3: the deletion of one record under GDPR Art 17, as the draft describes it. The record keeps its id, time, parent and prev_hash; its content goes; the hash of
+// what it was is carried as tombstone_hash; in a signed chain the deleting authority signs the tombstone itself (here the same demo key, as a stand-in).
+function tombstoneOf(rec, signer = null, { hashOf = recordHash(rec) } = {}) {
+  const t = { record_id: rec.record_id, timestamp: rec.timestamp, agent_id: rec.agent_id, agent_version: rec.agent_version, principal: rec.principal, session_id: rec.session_id,
+    action_type: 'lifecycle', action_detail: { event: 'record_deleted', deletion_reason: 'gdpr_art17', deleted_at: '2026-12-08T10:00:00Z', original_action_type: rec.action_type },
+    outcome: 'success', trust_level: rec.trust_level, record_phase: rec.record_phase, parent_record_id: rec.parent_record_id, prev_hash: rec.prev_hash, tombstone_hash: hashOf };
+  for (const k of ['recording_component', 'nonce', 'sequence_number']) if (k in rec) t[k] = rec[k];
+  if (signer) { t.sig_alg = signer.alg; t.signer_kid = signer.kid; t.signature = b64uEncode(signer.sign(signedMaterial(t))); }
+  return t;
+}
+// the honest erasure of one record (by position), signed by `signer`
+const erase = (run, at, signer = null, o) => { const c = copyRun(run); c.records[at] = tombstoneOf(c.records[at], signer, o); return { records: c.records, tape: c.tape }; };
 
 function buildRun(seed, signer = null, level = 'L2') {
   const rec = recorder({
@@ -1584,7 +1658,9 @@ const at = (run, f) => run.records.findIndex(f);
 const decisionAt = (run) => at(run, (r) => r.action_type === 'decision');
 const sealed = (run, fn, from = 0) => (signer) => { const c = copyRun(run); fn(c); reseal(c.records, from, signer); return { records: c.records, tape: c.tape }; };
 // each: layer 'chain' (edits the chain catches), 'format' (a re-sealed log that is not the format), 'truth' (a re-sealed log that lies about what a rule gives),
-// 'limit' (a coordinated rewrite: consistent from end to end, which only an anchor or a pinned policy can catch)
+// 'limit' (a coordinated rewrite: consistent from end to end, which only an anchor or a pinned policy can catch),
+// 'erasure' (a forged deletion: §9.3 lets a record be replaced by a tombstone, so a forgery must be told from the real thing),
+// 'number' (a re-sealed log carrying a number outside the §6.1 profile: no verdict is given, it is INDETERMINATE)
 const TAMPERS = [
   { id: 'edit-field', layer: 'chain', name: 'edit one field, leave the chain', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records[1].action_detail.tool_name = 'balance_query'; return { records: c.records, tape: c.tape }; } },
   { id: 'delete-record', layer: 'chain', name: 'delete a record', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records.splice(2, 1); return { records: c.records, tape: c.tape }; } },
@@ -1614,6 +1690,11 @@ const TAMPERS = [
       const i = decisionAt(c), fake = tapePut(c.tape, { kind: 'sanctions', result: 'clear', list_version: '2026-12-01', subject: 'invented' });
       c.records[i].input_hash = tapePut(c.tape, { request: run.request, evidence_refs: [fake] });
     }, 3)(signer) },
+  { id: 'tombstone-unsigned', layer: 'erasure', name: 'replace a record by an unsigned tombstone in a signed chain', applies: (run) => 'signature' in run.records[0], expect: ['T:unsigned'], apply: (run) => erase(run, 1, null) },
+  { id: 'tombstone-wrong-hash', layer: 'erasure', name: 'replace a record by a signed tombstone that carries some other hash', applies: () => true, expect: ['C:chain'], apply: (run, signer) => erase(run, 1, signer, { hashOf: 'f'.repeat(64) }) },
+  { id: 'number-real', layer: 'number', name: 'carry a non-integer number, re-seal', applies: () => true, expect: ['N:non-integer'], apply: (run, signer) => sealed(run, (c) => { c.records[1].action_detail.amount = 0.5; }, 1)(signer) },
+  { id: 'number-unsafe', layer: 'number', name: 'carry an integer beyond 2^53−1, re-seal', applies: () => true, expect: ['N:unsafe-integer'], apply: (run, signer) => sealed(run, (c) => { c.records[1].action_detail.amount = 9007199254740993; }, 1)(signer) },
+  { id: 'number-negative-zero', layer: 'number', name: 'carry a negative zero, re-seal', applies: () => true, expect: ['N:negative-zero'], apply: (run, signer) => sealed(run, (c) => { c.records[1].action_detail.amount = -0; }, 1)(signer) },
   { id: 'coordinated-rewrite', layer: 'limit', name: 'rewrite the evidence, the decision and the chain together, re-seal', applies: (run) => run.rule === 'R1-sanctions' && run.request.currency !== 'USD', expect: [],
     apply: (run, signer) => sealed(run, (c) => {
       const r1 = at(c, (r) => r.action_type === 'tool_response' && r.action_detail.tool_name === 'sanctions_check'), i = decisionAt(c);
@@ -1629,7 +1710,7 @@ const TAMPERS = [
       d.policy_ref = `sha256:${pol}`; d.decision_type = got.decision; d.output_digest = digestOf({ decision: got.decision, rule: got.rule }); c.records[i].outcome = DECISIONS[got.decision];
     }, 3)(signer) },
 ];
-return { AGENT, RECORDER, POLICY, LAX_POLICY, copyRun, buildRun, reseal, TAMPERS };
+return { AGENT, RECORDER, POLICY, LAX_POLICY, copyRun, tombstoneOf, erase, buildRun, reseal, TAMPERS };
 })();
 
 // src/claims.mjs, inlined byte for byte (imports read the scopes above; export removed)
@@ -1685,6 +1766,13 @@ const CLAIMS = [
     bar: 'a decision that claims to be reproducible (draft section 13) is refused as NOT-TRUE, naming the missing piece, whichever one of the six pieces of its closure (weights, tokenizer, chat template, engine build, decoding configuration, environment) is missing, every time; with the closure whole and a runner supplied, the decision is re-run and matches every time; with the output altered it is refused every time; a decision that does not say how it can be re-run is held as UNPROVEN every time',
     test: (run) => { const m = get(S(run), 'model') ?? {}, r = n(get(S(run), 'runs')); return { pass: n(m.claims) > 0 && m.caught === m.claims && m.named === m.claims && m.honestRederived === m.honest && m.alteredCaught === m.altered && n(m.honest) > 0 && n(m.altered) > 0 && m.undeclaredHeld === r,
       result: `${n(m.caught)} of ${n(m.claims)} open closures refused (${n(m.named)} naming the missing piece); ${n(m.honestRederived)} of ${n(m.honest)} whole closures re-run to the recorded digest; ${n(m.alteredCaught)} of ${n(m.altered)} altered outputs refused; ${n(m.undeclaredHeld)} of ${r} undeclared decisions held as unproven` }; } },
+  { id: 'A8', name: 'A lawful deletion verifies, and a forged one is caught',
+    bar: 'a record deleted the way draft section 9.3 describes (replaced by a signed tombstone that carries the hash of what it replaced) leaves the log conformant, closed and protected, with the erasure reported as a finding and nothing else to say, and the decisions still re-run to TRUE, every time; a deleted decision leaves the log UNPROVEN, since it can no longer be re-run, every time; a tombstone left unsigned in a signed chain, or one that carries some other hash, is caught as TAMPERED, by the check named for it in advance, every time',
+    test: (run) => { const t = layer(run, 'erasure'), e = get(S(run), 'erasure') ?? {}, r = n(get(S(run), 'runs')); return { pass: t.length === 2 && all(t, (x) => x.caught === x.applied && x.named === x.applied) && n(e.tried) === r && e.verified === r && e.reported === r && e.trueAfter === r && n(e.decisionTried) === r && e.decisionUnproven === r,
+      result: `${n(e.verified)} of ${n(e.tried)} lawful deletions verified clean (${n(e.reported)} reported the erasure, ${n(e.trueAfter)} still re-ran TRUE); ${n(e.decisionUnproven)} of ${n(e.decisionTried)} deleted decisions held as unproven; forged: ${list(t)}` }; } },
+  { id: 'A9', name: 'A number outside the draft\'s profile gets no verdict',
+    bar: 'a log changed by someone who holds the key, and carrying a number outside the numeric profile of draft section 6.1 (a non-integer real, an integer beyond 2^53 minus 1, a negative zero), is given no verdict, INDETERMINATE, by the check named for it in advance, every time: it is neither passed nor called tampered',
+    test: (run) => { const t = layer(run, 'number'); return { pass: t.length === 3 && all(t, (x) => x.caught === x.applied && x.named === x.applied), result: `reported indeterminate, by the named check: ${list(t)}` }; } },
   { id: 'D1', name: 'The draft\'s own worked example is a usable test vector',
     bar: 'a log made from the shapes of the worked example in the draft\'s Appendix A (a session_id that is not a UUID, hash values cut short with an ellipsis) passes the conformance check, so that the draft\'s example can serve as a test vector for a verifier',
     test: (run) => { const d = get(S(run), 'draftExample') ?? {}; return { pass: n(d.checked) > 0 && d.verdict === 'pass', result: `the check says ${d.verdict ?? 'nothing'} for a log of ${n(d.checked)} records with those shapes: ${n(d.sessionIdNotUuid)} records with a session_id that is not a UUID, ${n(d.hashCutShort)} with a prev_hash that is not 64 hex characters` }; } },
@@ -1752,7 +1840,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>';
 const S = { run: null, gates: null, verdicts: [], crystal: null, honest: new Map() };
-const LAYERS = { chain: 'The chain and the signatures catch these on their own', format: 'The format rules catch these', truth: 'Only re-running catches these', limit: 'The honest limit: only an anchor or a pin catches these' };
+const LAYERS = { chain: 'The chain and the signatures catch these on their own', format: 'The format rules catch these', truth: 'Only re-running catches these', erasure: 'A forged deletion: the draft lets a record be replaced by a tombstone, so the forgery has to be told from the real thing', number: 'A number outside the draft\'s profile gets no verdict', limit: 'The honest limit: only an anchor or a pin catches these' };
 const NAMES = Object.fromEntries(SCENARIO.TAMPERS.map((t) => [t.id, t.name]));
 const COLOURS = { TRUE: 'ok', 'NOT-TRUE': 'no', TAMPERED: 'no', NONCONFORMANT: 'no', INDETERMINATE: 'mid', UNPROVEN: 'mid' };
 const SAYS = {
@@ -1782,7 +1870,7 @@ function matrix(s) {
     : `<tr><td>${esc(NAMES[id] ?? id)}</td><td>${t.applied}</td><td>${t.caught}</td><td>${t.named}</td>${l === 'truth' ? `<td>${t.chainOnlyAccepted}</td>` : ''}</tr>`).join('');
   const head = (l) => (l === 'limit' ? '<tr><th>Falsification</th><th>Tried</th><th>Passed as TRUE, nothing anchored</th><th>Caught, head anchored</th><th>Caught, policy pinned</th></tr>'
     : `<tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th>${l === 'truth' ? '<th>Accepted by the conformance check alone</th>' : ''}</tr>`);
-  return ['chain', 'format', 'truth', 'limit'].map((l) => `<h4 style="margin:22px 0 4px;color:var(--ink)">${esc(LAYERS[l])}</h4><table class="mtab">${head(l)}${rows(l)}</table>`).join('')
+  return ['chain', 'format', 'truth', 'erasure', 'number', 'limit'].map((l) => `<h4 style="margin:22px 0 4px;color:var(--ink)">${esc(LAYERS[l])}</h4><table class="mtab">${head(l)}${rows(l)}</table>`).join('')
     + `<p class="muted">${s.runs} made-up runs, every falsification applied to every run it fits. The record of every case is in <a href="data/run.json">data/run.json</a>.</p>`;
 }
 function gates(g) {
@@ -1801,14 +1889,14 @@ async function verifyJobs(jobs) {
     if (!j.jwk || !j.kidOk || !j.signature || !j.digest) continue;           // not checked here: the kernel says so
     try {
       if (j.alg === 'Ed25519') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'Ed25519' }, false, ['verify']); out.push({ at: j.at, ok: await crypto.subtle.verify('Ed25519', k, j.signature, j.digest) }); }
-      else if (j.alg === 'ES256') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); out.push({ at: j.at, ok: await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.canonical) }); }
+      else if (j.alg === 'ES256') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.canonical); out.push(ok ? { at: j.at, ok } : { at: j.at, ok, alt: await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.digest) }); }
     } catch { /* this browser cannot check that algorithm: it stays "not checked", never "pass" */ }
   }
   return out;
 }
-async function proveAll({ records, tape, keys, head, tools, pins }) {
+async function proveAll({ records, tape, keys, head, tools, pins, lexical, lexicalChecked }) {
   const sigResults = await verifyJobs(AAT.signatureJobs(records, keys));
-  const opts = { keys, sigResults, ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(pins ? { pinnedPolicies: pins } : {}) };
+  const opts = { keys, sigResults, ...(lexical ? { lexical, lexicalChecked } : {}), ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(pins ? { pinnedPolicies: pins } : {}) };
   return { result: AAT.prove(records, tape, opts), sigResults };
 }
 const GLYPH = { fail: '<span class="cross">✕</span>', warn: '<span class="warnc">!</span>', info: '<span class="muted">·</span>', indeterminate: '<span class="warnc">?</span>' };
@@ -1857,7 +1945,7 @@ async function checkOwn() {
   if (!tape.ok || !keys.ok) { $('ownOut').innerHTML = esc(tape.why ?? keys.why); return; }
   const head = String($('ownHead').value ?? '').trim().toLowerCase(), tools = String($('ownTools').value ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   if (head && !/^[0-9a-f]{64}$/.test(head)) { $('ownOut').innerHTML = 'The anchored head must be 64 lowercase hex characters.'; return; }
-  const { result, sigResults } = await proveAll({ records: log.records, tape: tape.value ?? AAT.newTape(), keys: keys.value ?? {}, head, tools, pins: null });
+  const { result, sigResults } = await proveAll({ records: log.records, tape: tape.value ?? AAT.newTape(), keys: keys.value ?? {}, head, tools, pins: null, lexical: log.lexical, lexicalChecked: log.lexicalChecked });
   $('ownOut').innerHTML = (log.errors.length ? `<p class="warnc">${log.errors.length} line${log.errors.length === 1 ? '' : 's'} could not be read and ${log.errors.length === 1 ? 'was' : 'were'} left out.</p>` : '') + report(log.records, result, sigResults);
 }
 
@@ -1886,8 +1974,10 @@ async function breakIt() {
   const why = { chain: 'The hash chain caught this on its own: it is an edit made without the means to rebuild the chain.',
     format: 'The insider rebuilt the chain, so the hashes held, but the log now breaks a rule of the draft.',
     truth: 'The insider rebuilt the chain and kept every rule. The conformance check alone accepted it. Re-running the decision caught it.',
+    erasure: 'A tombstone is allowed, and the chain goes on through it, but only a signed one in a signed chain, carrying the hash of what it replaced. This one is unsigned in a signed chain, or carries some other hash, and is caught as tampering.',
+    number: 'The insider rebuilt the chain and the signatures, but the draft says a number it cannot serialise the same way everywhere must not be silently coerced. The check gives no verdict.',
     limit: p.verdict === 'TRUE' ? 'This got through. The evidence, the decision and the chain were all rewritten to agree, and nothing inside the log can tell. Tick "anchored" or "pinned" and press again.' : 'Something outside the log held a copy: the anchored head, or the pinned list of policies. That is what caught it.' }[t.layer];
-  $('breakOut').innerHTML = `<p><b>Honest log:</b> ${badge(honest.verdict)}</p><p><b>Falsification:</b> ${esc(t.name)}</p><p><b>Conformance check alone:</b> ${chainOnly.verdict === 'pass' ? '<span class="verdict mid">ACCEPTED</span> every hash, rule and field holds' : `<span class="verdict no">REFUSED</span> ${esc(chainOnly.findings.find((f) => f.sev === 'fail')?.msg ?? '')}`}</p><p><b>With the re-run:</b> ${badge(p.verdict)}</p><p>${esc(why)}</p>${findings([...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail'), 5)}`;
+  $('breakOut').innerHTML = `<p><b>Honest log:</b> ${badge(honest.verdict)}</p><p><b>Falsification:</b> ${esc(t.name)}</p><p><b>Conformance check alone:</b> ${chainOnly.verdict === 'pass' ? '<span class="verdict mid">ACCEPTED</span> every hash, rule and field holds' : `<span class="verdict ${chainOnly.verdict === 'indeterminate' ? 'mid' : 'no'}">${chainOnly.verdict === 'indeterminate' ? 'NO VERDICT' : 'REFUSED'}</span> ${esc((chainOnly.findings.find((f) => f.sev === 'fail') ?? chainOnly.findings.find((f) => f.sev === 'indeterminate'))?.msg ?? '')}`}</p><p><b>With the re-run:</b> ${badge(p.verdict)}</p><p>${esc(why)}</p>${findings([...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail'), 5)}`;
 }
 function calc() {
   const v = (id) => $(id).value;

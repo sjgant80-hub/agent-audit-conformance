@@ -6,7 +6,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>';
 const S = { run: null, gates: null, verdicts: [], crystal: null, honest: new Map() };
-const LAYERS = { chain: 'The chain and the signatures catch these on their own', format: 'The format rules catch these', truth: 'Only re-running catches these', limit: 'The honest limit: only an anchor or a pin catches these' };
+const LAYERS = { chain: 'The chain and the signatures catch these on their own', format: 'The format rules catch these', truth: 'Only re-running catches these', erasure: 'A forged deletion: the draft lets a record be replaced by a tombstone, so the forgery has to be told from the real thing', number: 'A number outside the draft\'s profile gets no verdict', limit: 'The honest limit: only an anchor or a pin catches these' };
 const NAMES = Object.fromEntries(SCENARIO.TAMPERS.map((t) => [t.id, t.name]));
 const COLOURS = { TRUE: 'ok', 'NOT-TRUE': 'no', TAMPERED: 'no', NONCONFORMANT: 'no', INDETERMINATE: 'mid', UNPROVEN: 'mid' };
 const SAYS = {
@@ -36,7 +36,7 @@ function matrix(s) {
     : `<tr><td>${esc(NAMES[id] ?? id)}</td><td>${t.applied}</td><td>${t.caught}</td><td>${t.named}</td>${l === 'truth' ? `<td>${t.chainOnlyAccepted}</td>` : ''}</tr>`).join('');
   const head = (l) => (l === 'limit' ? '<tr><th>Falsification</th><th>Tried</th><th>Passed as TRUE, nothing anchored</th><th>Caught, head anchored</th><th>Caught, policy pinned</th></tr>'
     : `<tr><th>Falsification</th><th>Tried</th><th>Caught</th><th>By the finding named in advance</th>${l === 'truth' ? '<th>Accepted by the conformance check alone</th>' : ''}</tr>`);
-  return ['chain', 'format', 'truth', 'limit'].map((l) => `<h4 style="margin:22px 0 4px;color:var(--ink)">${esc(LAYERS[l])}</h4><table class="mtab">${head(l)}${rows(l)}</table>`).join('')
+  return ['chain', 'format', 'truth', 'erasure', 'number', 'limit'].map((l) => `<h4 style="margin:22px 0 4px;color:var(--ink)">${esc(LAYERS[l])}</h4><table class="mtab">${head(l)}${rows(l)}</table>`).join('')
     + `<p class="muted">${s.runs} made-up runs, every falsification applied to every run it fits. The record of every case is in <a href="data/run.json">data/run.json</a>.</p>`;
 }
 function gates(g) {
@@ -55,14 +55,14 @@ async function verifyJobs(jobs) {
     if (!j.jwk || !j.kidOk || !j.signature || !j.digest) continue;           // not checked here: the kernel says so
     try {
       if (j.alg === 'Ed25519') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'Ed25519' }, false, ['verify']); out.push({ at: j.at, ok: await crypto.subtle.verify('Ed25519', k, j.signature, j.digest) }); }
-      else if (j.alg === 'ES256') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); out.push({ at: j.at, ok: await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.canonical) }); }
+      else if (j.alg === 'ES256') { const k = await crypto.subtle.importKey('jwk', j.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.canonical); out.push(ok ? { at: j.at, ok } : { at: j.at, ok, alt: await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, j.signature, j.digest) }); }
     } catch { /* this browser cannot check that algorithm: it stays "not checked", never "pass" */ }
   }
   return out;
 }
-async function proveAll({ records, tape, keys, head, tools, pins }) {
+async function proveAll({ records, tape, keys, head, tools, pins, lexical, lexicalChecked }) {
   const sigResults = await verifyJobs(AAT.signatureJobs(records, keys));
-  const opts = { keys, sigResults, ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(pins ? { pinnedPolicies: pins } : {}) };
+  const opts = { keys, sigResults, ...(lexical ? { lexical, lexicalChecked } : {}), ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(pins ? { pinnedPolicies: pins } : {}) };
   return { result: AAT.prove(records, tape, opts), sigResults };
 }
 const GLYPH = { fail: '<span class="cross">✕</span>', warn: '<span class="warnc">!</span>', info: '<span class="muted">·</span>', indeterminate: '<span class="warnc">?</span>' };
@@ -111,7 +111,7 @@ async function checkOwn() {
   if (!tape.ok || !keys.ok) { $('ownOut').innerHTML = esc(tape.why ?? keys.why); return; }
   const head = String($('ownHead').value ?? '').trim().toLowerCase(), tools = String($('ownTools').value ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   if (head && !/^[0-9a-f]{64}$/.test(head)) { $('ownOut').innerHTML = 'The anchored head must be 64 lowercase hex characters.'; return; }
-  const { result, sigResults } = await proveAll({ records: log.records, tape: tape.value ?? AAT.newTape(), keys: keys.value ?? {}, head, tools, pins: null });
+  const { result, sigResults } = await proveAll({ records: log.records, tape: tape.value ?? AAT.newTape(), keys: keys.value ?? {}, head, tools, pins: null, lexical: log.lexical, lexicalChecked: log.lexicalChecked });
   $('ownOut').innerHTML = (log.errors.length ? `<p class="warnc">${log.errors.length} line${log.errors.length === 1 ? '' : 's'} could not be read and ${log.errors.length === 1 ? 'was' : 'were'} left out.</p>` : '') + report(log.records, result, sigResults);
 }
 
@@ -140,8 +140,10 @@ async function breakIt() {
   const why = { chain: 'The hash chain caught this on its own: it is an edit made without the means to rebuild the chain.',
     format: 'The insider rebuilt the chain, so the hashes held, but the log now breaks a rule of the draft.',
     truth: 'The insider rebuilt the chain and kept every rule. The conformance check alone accepted it. Re-running the decision caught it.',
+    erasure: 'A tombstone is allowed, and the chain goes on through it, but only a signed one in a signed chain, carrying the hash of what it replaced. This one is unsigned in a signed chain, or carries some other hash, and is caught as tampering.',
+    number: 'The insider rebuilt the chain and the signatures, but the draft says a number it cannot serialise the same way everywhere must not be silently coerced. The check gives no verdict.',
     limit: p.verdict === 'TRUE' ? 'This got through. The evidence, the decision and the chain were all rewritten to agree, and nothing inside the log can tell. Tick "anchored" or "pinned" and press again.' : 'Something outside the log held a copy: the anchored head, or the pinned list of policies. That is what caught it.' }[t.layer];
-  $('breakOut').innerHTML = `<p><b>Honest log:</b> ${badge(honest.verdict)}</p><p><b>Falsification:</b> ${esc(t.name)}</p><p><b>Conformance check alone:</b> ${chainOnly.verdict === 'pass' ? '<span class="verdict mid">ACCEPTED</span> every hash, rule and field holds' : `<span class="verdict no">REFUSED</span> ${esc(chainOnly.findings.find((f) => f.sev === 'fail')?.msg ?? '')}`}</p><p><b>With the re-run:</b> ${badge(p.verdict)}</p><p>${esc(why)}</p>${findings([...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail'), 5)}`;
+  $('breakOut').innerHTML = `<p><b>Honest log:</b> ${badge(honest.verdict)}</p><p><b>Falsification:</b> ${esc(t.name)}</p><p><b>Conformance check alone:</b> ${chainOnly.verdict === 'pass' ? '<span class="verdict mid">ACCEPTED</span> every hash, rule and field holds' : `<span class="verdict ${chainOnly.verdict === 'indeterminate' ? 'mid' : 'no'}">${chainOnly.verdict === 'indeterminate' ? 'NO VERDICT' : 'REFUSED'}</span> ${esc((chainOnly.findings.find((f) => f.sev === 'fail') ?? chainOnly.findings.find((f) => f.sev === 'indeterminate'))?.msg ?? '')}`}</p><p><b>With the re-run:</b> ${badge(p.verdict)}</p><p>${esc(why)}</p>${findings([...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail'), 5)}`;
 }
 function calc() {
   const v = (id) => $(id).value;

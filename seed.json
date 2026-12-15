@@ -10,7 +10,7 @@
   },
   "interface": {
     "in": "a recorded run: { summary: { runs, conformant, tamper, truncation, model, … } }",
-    "out": "verified when every claim about the tool (A1 to A7) passes on the run; unverified when any fails; refused when what is given is not a run. D1, a finding about the draft's own example, is shown on the page and does not enter the ruling"
+    "out": "verified when every claim about the tool (A1 to A9) passes on the run; unverified when any fails; refused when what is given is not a run. D1, a finding about the draft's own example, is shown on the page and does not enter the ruling"
   },
   "judge": {
     "what": "a run is verified only when every pre-registered claim about the tool passes on it",
@@ -139,6 +139,56 @@
               "withPinCaught": 0,
               "passedUnanchored": 0
             },
+            "tombstone-unsigned": {
+              "layer": "erasure",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "tombstone-wrong-hash": {
+              "layer": "erasure",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "number-real": {
+              "layer": "number",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "number-unsafe": {
+              "layer": "number",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "number-negative-zero": {
+              "layer": "number",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
             "flip-decision": {
               "layer": "truth",
               "applied": 10,
@@ -199,6 +249,14 @@
               "withPinCaught": 10,
               "passedUnanchored": 10
             }
+          },
+          "erasure": {
+            "tried": 20,
+            "verified": 20,
+            "reported": 20,
+            "trueAfter": 20,
+            "decisionTried": 20,
+            "decisionUnproven": 20
           },
           "truncation": {
             "tried": 40,
@@ -347,6 +405,56 @@
               "withPinCaught": 0,
               "passedUnanchored": 0
             },
+            "tombstone-unsigned": {
+              "layer": "erasure",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "tombstone-wrong-hash": {
+              "layer": "erasure",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "number-real": {
+              "layer": "number",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "number-unsafe": {
+              "layer": "number",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
+            "number-negative-zero": {
+              "layer": "number",
+              "applied": 10,
+              "caught": 10,
+              "named": 10,
+              "chainOnlyAccepted": 0,
+              "withAnchorCaught": 0,
+              "withPinCaught": 0,
+              "passedUnanchored": 0
+            },
             "flip-decision": {
               "layer": "truth",
               "applied": 10,
@@ -407,6 +515,14 @@
               "withPinCaught": 10,
               "passedUnanchored": 10
             }
+          },
+          "erasure": {
+            "tried": 20,
+            "verified": 20,
+            "reported": 20,
+            "trueAfter": 20,
+            "decisionTried": 20,
+            "decisionUnproven": 20
           },
           "truncation": {
             "tried": 40,
@@ -559,6 +675,56 @@
             "withPinCaught": 0,
             "passedUnanchored": 0
           },
+          "tombstone-unsigned": {
+            "layer": "erasure",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "tombstone-wrong-hash": {
+            "layer": "erasure",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "number-real": {
+            "layer": "number",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "number-unsafe": {
+            "layer": "number",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
+          "number-negative-zero": {
+            "layer": "number",
+            "applied": 10,
+            "caught": 10,
+            "named": 10,
+            "chainOnlyAccepted": 0,
+            "withAnchorCaught": 0,
+            "withPinCaught": 0,
+            "passedUnanchored": 0
+          },
           "flip-decision": {
             "layer": "truth",
             "applied": 10,
@@ -619,6 +785,14 @@
             "withPinCaught": 10,
             "passedUnanchored": 10
           }
+        },
+        "erasure": {
+          "tried": 20,
+          "verified": 20,
+          "reported": 20,
+          "trueAfter": 20,
+          "decisionTried": 20,
+          "decisionUnproven": 20
         },
         "truncation": {
           "tried": 40,

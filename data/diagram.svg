@@ -6,34 +6,34 @@
 <text class="dgk" x="10" y="14">THE CHAIN · each record carries the hash of the one before</text>
 <rect class="dgb" x="10" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="19" y="58">0</text><text class="dgt" x="19" y="78">session start</text><text class="dgs" x="19" y="94">active</text>
-<text class="dgs" x="19" y="114">prev null</text><text class="dgs" x="19" y="128">hash 5d97055d</text>
+<text class="dgs" x="19" y="114">prev null</text><text class="dgs" x="19" y="128">hash 92a7efcb</text>
 <rect class="dgb" x="145" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="154" y="58">1</text><text class="dgt" x="154" y="78">tool call</text><text class="dgs" x="154" y="94">sanctions_check</text>
-<text class="dgs" x="154" y="114">prev 5d97055d</text><text class="dgs" x="154" y="128">hash 09a0b813</text>
+<text class="dgs" x="154" y="114">prev 92a7efcb</text><text class="dgs" x="154" y="128">hash 46f98970</text>
 <path class="dga" d="M129 106 L144 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="280" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="289" y="58">2</text><text class="dgt" x="289" y="78">tool reply</text><text class="dgs" x="289" y="94">sanctions_check</text>
-<text class="dgs" x="289" y="114">prev 09a0b813</text><text class="dgs" x="289" y="128">hash 5760afd3</text>
+<text class="dgs" x="289" y="114">prev 46f98970</text><text class="dgs" x="289" y="128">hash b1324e2d</text>
 <path class="dga" d="M264 106 L279 106" marker-end="url(#ah)"/>
 <rect class="dgb dgh" x="415" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="424" y="58">3</text><text class="dgt" x="424" y="78">decision</text><text class="dgs" x="424" y="94">approve · success</text>
-<text class="dgs" x="424" y="114">prev 5760afd3</text><text class="dgs" x="424" y="128">hash e3d9fa28</text>
+<text class="dgs" x="424" y="114">prev b1324e2d</text><text class="dgs" x="424" y="128">hash 0c683d21</text>
 <path class="dga" d="M399 106 L414 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="550" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="559" y="58">4</text><text class="dgt" x="559" y="78">tool call</text><text class="dgs" x="559" y="94">payment_transfer</text>
-<text class="dgs" x="559" y="114">prev e3d9fa28</text><text class="dgs" x="559" y="128">hash 51d903e8</text>
+<text class="dgs" x="559" y="114">prev 0c683d21</text><text class="dgs" x="559" y="128">hash 046ae337</text>
 <path class="dga" d="M534 106 L549 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="685" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="694" y="58">5</text><text class="dgt" x="694" y="78">tool reply</text><text class="dgs" x="694" y="94">payment_transfer</text>
-<text class="dgs" x="694" y="114">prev 51d903e8</text><text class="dgs" x="694" y="128">hash bda0755a</text>
+<text class="dgs" x="694" y="114">prev 046ae337</text><text class="dgs" x="694" y="128">hash 83d1786d</text>
 <path class="dga" d="M669 106 L684 106" marker-end="url(#ah)"/>
 <rect class="dgb" x="820" y="40" width="118" height="96" rx="8"/>
 <text class="dgk" x="829" y="58">6</text><text class="dgt" x="829" y="78">session end</text><text class="dgs" x="829" y="94">closed</text>
-<text class="dgs" x="829" y="114">prev bda0755a</text><text class="dgs" x="829" y="128">hash 34b50850</text>
+<text class="dgs" x="829" y="114">prev 83d1786d</text><text class="dgs" x="829" y="128">hash 9fc4faf1</text>
 <path class="dga" d="M804 106 L819 106" marker-end="url(#ah)"/>
 <path class="dga" d="M474 136 L474 188" marker-end="url(#ah)"/>
 <rect class="dgb" x="295" y="190" width="358" height="86" rx="8"/><text class="dgk" x="305" y="208">THE TAPE · what the hashes stand for</text>
-<text class="dgs" x="305" y="228">policy fa6f2754 · payment-policy v1.0.0</text><text class="dgs" x="305" y="244">sealed input d9cff5e6 · GBP 300000 minor units</text><text class="dgs" x="305" y="260">evidence 5cc6c0fd · sanctions: clear</text>
+<text class="dgs" x="305" y="228">policy fa6f2754 · payment-policy v1.0.0</text><text class="dgs" x="305" y="244">sealed input 958dc949 · GBP 750000 minor units</text><text class="dgs" x="305" y="260">evidence ed630d54 · sanctions: clear</text>
 <path class="dga" d="M474 276 L474 298" marker-end="url(#ah)"/>
 <rect class="dgb dgh" x="295" y="300" width="358" height="62" rx="8"/><text class="dgk" x="305" y="318">THE RE-RUN · the verifier runs the policy again</text>
 <text class="dgt" x="305" y="338">policy(input) = approve under rule default</text><text class="dgg" x="305" y="354">log says approve · digest matches</text>
