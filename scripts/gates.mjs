@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 export const GATED = [
-  ['src/aat.mjs', ['test/aat.test.mjs', 'test/check.test.mjs', 'test/reprove.test.mjs', 'test/extras.test.mjs']],
+  ['src/aat.mjs', ['test/aat.test.mjs', 'test/check.test.mjs', 'test/reprove.test.mjs', 'test/extras.test.mjs', 'test/round2.test.mjs']],
   ['src/scenario.mjs', ['test/scenario.test.mjs']],
   ['src/run.mjs', ['test/run.test.mjs']],
   ['src/claims.mjs', ['test/claims.test.mjs']],

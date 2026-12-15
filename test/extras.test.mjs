@@ -14,13 +14,13 @@ const mk = (extra = {}, more = () => {}) => {
 const ids = (res, sev) => res.findings.filter((f) => !sev || f.sev === sev).map((f) => f.id);
 
 test('parseJsonl: one record a line, any line ending, a byte-order mark and blank lines tolerated, a bad line named and not fatal', () => {
-  assert.deepEqual(A.parseJsonl('{"a":1}\n{"b":2}\n'), { records: [{ a: 1 }, { b: 2 }], errors: [] });
+  const two = A.parseJsonl('{"a":1}\n{"b":2}\n'); assert.deepEqual([two.records, two.errors, two.lexical], [[{ a: 1 }, { b: 2 }], [], []]); assert.equal(typeof two.lexicalChecked, 'boolean');
   assert.deepEqual(A.parseJsonl('{"a":1}\r\n{"b":2}\r\n').records, [{ a: 1 }, { b: 2 }]);
   assert.deepEqual(A.parseJsonl('﻿{"a":1}').records, [{ a: 1 }]);
   assert.deepEqual(A.parseJsonl('{"a":1}\n\n   \n{"b":2}').records, [{ a: 1 }, { b: 2 }]);
   const bad = A.parseJsonl('{"a":1}\n\nnot json\n{"b":2}\n{'); assert.deepEqual(bad.records, [{ a: 1 }, { b: 2 }]); assert.deepEqual(bad.errors, [{ line: 3, msg: 'not valid JSON' }, { line: 5, msg: 'not valid JSON' }]);
-  assert.deepEqual(A.parseJsonl(''), { records: [], errors: [] });
-  for (const v of [null, undefined, 5, {}, []]) assert.deepEqual(A.parseJsonl(v), { records: [], errors: [{ line: 0, msg: 'not text' }] });
+  assert.deepEqual([A.parseJsonl('').records, A.parseJsonl('').errors], [[], []]);
+  for (const v of [null, undefined, 5, {}, []]) assert.deepEqual(A.parseJsonl(v), { records: [], errors: [{ line: 0, msg: 'not text' }], lexical: [], lexicalChecked: false });
   assert.deepEqual(A.parseJsonl('{"a":1}\r').records, [{ a: 1 }], 'a lone trailing carriage return');
   assert.deepEqual(A.parseJsonl('﻿﻿{"a":1}').errors.length, 1, 'only one mark is a mark');
 });
@@ -74,7 +74,9 @@ test('§8.5 a false or malformed completeness statement fails, with the reason',
   // the edits are made after the chain is built, so the chain itself is broken too; only the statement's own findings are read
   const w = (fn) => log(fn).findings.filter((f) => f.id.startsWith('W:'));
   assert.deepEqual(w(() => {}), []);
-  assert.deepEqual(w((d) => { d.record_count = 5; }).map((f) => f.id), ['W:count']); assert.match(w((d) => { d.record_count = 5; })[0].msg, /counts 5 records and the log holds 2/);
+  assert.deepEqual(w((d) => { d.record_count = 5; }).map((f) => [f.id, f.sev]), [['W:scope-wider', 'indeterminate']], 'a scope that is not this session alone may reach records held elsewhere');
+  assert.match(w((d) => { d.record_count = 5; })[0].msg, /counts 5 records and this log holds 2/);
+  assert.deepEqual(w((d) => { d.record_count = 1; }).map((f) => f.id), ['W:count']); assert.match(w((d) => { d.record_count = 1; })[0].msg, /counts 1 records and the log holds 2/);
   assert.deepEqual(w((d) => { d.set_digest = hash; }).map((f) => f.id), ['W:digest']);
   for (const bad of [undefined, null, {}, [], 'x', { agent_ids: 'x' }, { agent_ids: [1] }, { session_ids: {} }, { from: 'no' }, { to: 5 }, { other: 1 }]) assert.deepEqual(w((d) => { if (bad === undefined) delete d.scope; else d.scope = bad; }).map((f) => f.id), ['W:scope'], JSON.stringify(bad));
   for (const [k, v] of [['as_of', 'no'], ['as_of', undefined], ['record_count', -1], ['record_count', 1.5], ['record_count', '2'], ['set_digest', 'xyz'], ['set_digest', undefined], ['set_digest_alg', 'sha-1']]) assert.deepEqual(w((d) => { if (v === undefined) delete d[k]; else d[k] = v; }).map((f) => f.id), ['W:fields'], `${k} ${v}`);

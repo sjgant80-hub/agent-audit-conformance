@@ -23,7 +23,7 @@ export const ENUMS = Object.freeze({
   phase: ['pre_execution', 'post_execution', 'concurrent'],
   principal: ['human', 'organization', 'service', 'agent'],
   sigAlg: ['ES256', 'ML-DSA-65', 'Ed25519'],
-  event: ['session_start', 'session_end', 'pause', 'resume', 'configuration_change', 'key_rotation', 'trust_level_change', 'heartbeat', 'completeness_statement'],
+  event: ['session_start', 'session_end', 'pause', 'resume', 'configuration_change', 'key_rotation', 'trust_level_change', 'heartbeat', 'completeness_statement', 'record_deleted'],
   errorCategory: ['transport', 'authentication', 'authorization', 'validation', 'timeout', 'internal', 'external'],
   urgency: ['low', 'medium', 'high', 'critical'],
 });
@@ -57,8 +57,8 @@ export const digestOf = (v) => sha256hex(jcsBytes(v));
 export const detach = (rec) => { const o = {}; for (const k of Object.keys(rec)) if (k !== 'batch') o[k] = rec[k]; return o; };
 export const recordHash = (rec) => sha256hex(jcsBytes(detach(rec)));
 
-// §6.1 numeric profile: integers in ±(2^53−1) are in profile; larger integers and negative zero are out (the verdict becomes
-// indeterminate); a non-integer real is a SHOULD-be-a-string (a warning: JCS still serialises it the same way everywhere that follows ES).
+// §6.1 numeric profile: integers in ±(2^53−1) are in profile; larger integers, non-integer reals and negative zero are out. A verifier that meets
+// one MUST NOT silently coerce it: it rejects or reports the recomputation as indeterminate. This kernel reports it indeterminate (never a verdict).
 export function numericIssues(v, path = '$', out = []) {
   if (typeof v === 'number') {
     if (Object.is(v, -0)) out.push({ path, kind: 'negative-zero' });
@@ -126,6 +126,9 @@ export const attachBatch = (recs, epoch_id) => {
 // ── session hash (§8.3) ───────────────────────────────────────────────────────────────────────────────────────────
 // READING: the draft writes prev_hash(1)…prev_hash(N) and then says these are the record_hashes of records 0…N−1, raw 32-byte digests.
 export const sessionHash = (before) => hex(sha256(cat(...before.map((r) => sha256(jcsBytes(detach(r)))))));
+// the check side hashes the prev_hash values the log actually carries (records 1 … N, the close record's included), not hashes it recomputes:
+// the two are the same on an intact log, and only the stored ones survive a tombstone (§9.3).
+export const storedSessionHash = (all) => hex(sha256(cat(...all.slice(1).map((r) => unhex(r.prev_hash)))));
 
 // ── signatures (§6.2): the kernel builds the jobs; a caller with a crypto library runs them ──────────────────────────
 const B64U = /^[A-Za-z0-9_-]*$/;
@@ -160,15 +163,24 @@ export function signatureJobs(records, keys = {}) {
 }
 
 // ── JSONL (§10.1): one record per line, in chain order. Written in JCS (§10.4), so a record read back hashes as it did ─────
+// §6.1: a verifier must not silently coerce an out-of-profile number. JSON.parse does (1.0 becomes 1, 1e2 becomes 100), so where the runtime
+// shows the literal as written (JSON.parse source text access) the ones that are not their own canonical form come back in "lexical".
+const sourceAccess = (() => { let seen = false; JSON.parse('1.0', (k, v, ctx) => { seen = ctx?.source === '1.0'; return v; }); return seen; })();
+const canonicalNumber = (v, src) => { try { return jcs(v) === src; } catch { return false; } };
 export function parseJsonl(text) {
-  const records = [], errors = [];
-  if (!str(text)) return { records, errors: [{ line: 0, msg: 'not text' }] };
+  const records = [], errors = [], lexical = [];
+  if (!str(text)) return { records, errors: [{ line: 0, msg: 'not text' }], lexical, lexicalChecked: false };
   text.replace(/^\uFEFF/, '').split('\n').forEach((raw, i) => {
     const line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
     if (line.trim() === '') return;
-    try { records.push(JSON.parse(line)); } catch { errors.push({ line: i + 1, msg: 'not valid JSON' }); }
+    const notes = [];
+    try {
+      const rec = JSON.parse(line, sourceAccess ? (key, v, ctx) => { if (typeof v === 'number' && str(ctx?.source) && !canonicalNumber(v, ctx.source)) notes.push({ key, source: ctx.source }); return v; } : undefined);
+      records.push(rec);
+      for (const n of notes) lexical.push({ at: records.length - 1, ...n });
+    } catch { errors.push({ line: i + 1, msg: 'not valid JSON' }); }
   });
-  return { records, errors };
+  return { records, errors, lexical, lexicalChecked: sourceAccess };
 }
 export const toJsonl = (records) => `${records.map(jcs).join('\n')}\n`;
 
@@ -190,8 +202,10 @@ export function clock(startMs, stepMs) { let t = startMs; return () => { const s
 const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
 const inScope = (r, sc, asOf) => isObj(r) && (!own(sc, 'agent_ids') || sc.agent_ids.includes(r.agent_id)) && (!own(sc, 'session_ids') || sc.session_ids.includes(r.session_id))
   && (!own(sc, 'from') || tsMs(r.timestamp) >= tsMs(sc.from)) && (!own(sc, 'to') || tsMs(r.timestamp) <= tsMs(sc.to)) && tsMs(r.timestamp) <= asOf;
-export function completenessSet(records, scope, asOf) {
-  const set = records.filter((r) => inScope(r, scope, asOf)).sort((a, b) => cmp(tsMs(a.timestamp), tsMs(b.timestamp)) || cmp(a.prev_hash ?? '', b.prev_hash ?? ''));
+// READING: "ordered by (timestamp, prev_hash)" does not say instant or string. By instant is the default; checking tries the string order as well.
+export function completenessSet(records, scope, asOf, order = 'instant') {
+  const key = order === 'string' ? (r) => String(r.timestamp) : (r) => tsMs(r.timestamp);
+  const set = records.filter((r) => inScope(r, scope, asOf)).sort((a, b) => cmp(key(a), key(b)) || cmp(a.prev_hash ?? '', b.prev_hash ?? ''));
   return { record_count: set.length, set_digest: set.length > 0 ? merkleRoot(set) : sha256hex(new Uint8Array(0)) };
 }
 
@@ -284,6 +298,7 @@ const MANDATORY = {
   action_type: (v) => ENUMS.action.includes(v), action_detail: isObj, outcome: (v) => ENUMS.outcome.includes(v), trust_level: (v) => ENUMS.trust.includes(v),
   parent_record_id: (v) => v === null || str(v), prev_hash: (v) => v === null || isHex(v), record_phase: (v) => ENUMS.phase.includes(v),
 };
+const isTomb = (r) => isObj(r) && r.action_type === 'lifecycle' && isObj(r.action_detail) && r.action_detail.event === 'record_deleted';
 const level = (r) => (isObj(r) && ENUMS.trust.includes(r.trust_level) ? Number(r.trust_level[1]) : -1);
 
 function checkRecord(r, at, out, opts) {
@@ -309,6 +324,14 @@ function checkRecord(r, at, out, opts) {
     }
     if (t === 'escalation' && own(d, 'urgency') && !ENUMS.urgency.includes(d.urgency)) f('fail', 'DT:urgency', '§7.5', 'action_detail.urgency is not low, medium, high or critical');
   }
+  if (isTomb(r)) {
+    if (!isHex(r.tombstone_hash)) f('fail', 'T:hash', '§9.3', 'a tombstone must carry tombstone_hash, the hash of the record it replaced (64 lowercase hex)');
+    if (!isCode(d.deletion_reason)) f('fail', 'T:reason', '§9.3', 'a tombstone needs action_detail.deletion_reason');
+    if (!Number.isFinite(tsMs(d.deleted_at))) f('fail', 'T:when', '§9.3', 'a tombstone needs action_detail.deleted_at, an RFC 3339 timestamp');
+    if (!ENUMS.action.includes(d.original_action_type)) f('fail', 'T:type', '§9.3', 'a tombstone needs action_detail.original_action_type, the action_type it replaced');
+    if (r.outcome !== 'success') f('fail', 'T:outcome', '§9.3', 'a tombstone has outcome success');
+    f('info', 'T:erased', '§9.3', `this record was deleted (${str(d.deletion_reason) ? d.deletion_reason : 'no reason given'}); what it said can no longer be checked, and the chain carries on through its tombstone_hash`);
+  }
   for (const k of ['platform_attestation', 'external_timestamp']) if (own(r, k)) f('info', `V:${k}`, '§3.2', `${k} is carried and not validated here: it needs a trust anchor this checker does not hold`);
   if (own(r, 'signature') && !own(r, 'signer_kid')) f('fail', 'G:kid', '§3.2', 'a signature needs signer_kid');
   if (t === 'decision' && own(r, 'outcome') && (r.outcome === 'denied' || r.outcome === 'escalated') && r.record_phase !== 'pre_execution') f('fail', 'H:phase', '§4.2', `a decision with outcome ${r.outcome} must be recorded pre_execution`);
@@ -324,7 +347,7 @@ function checkRecord(r, at, out, opts) {
     const bytes = jcsBytes(detach(r)).length;
     if (bytes > LIMITS.hardBytes) f('fail', 'Z:size', '§3.3', 'the record is over 256 KB and must be rejected');
     else if (bytes > LIMITS.softBytes) f('warn', 'Z:size', '§3.3', 'the record is over 64 KB');
-    for (const n of numericIssues(detach(r))) f(n.kind === 'non-integer' ? 'warn' : 'indeterminate', `N:${n.kind}`, '§6.1', `${n.path} is outside the numeric profile (${n.kind}): ${n.kind === 'non-integer' ? 'it should be carried as a string' : 'the hash cannot be called verified'}`);
+    for (const n of numericIssues(detach(r))) f('indeterminate', `N:${n.kind}`, '§6.1', `${n.path} is outside the numeric profile (${n.kind}): it should be carried as a string, and the hash cannot be called verified`);
   } catch (e) { f('fail', 'J:jcs', '§6.1', `the record cannot be canonicalised: ${e.message}`); return false; }
   return true;
 }
@@ -351,7 +374,9 @@ export function checkLog(records, opts = {}) {
         if (r.parent_record_id !== null || r.prev_hash !== null) f('fail', 'C:genesis', '§6.3', 'the first record must have parent_record_id and prev_hash null');
         if (r.action_type !== 'lifecycle' || r.action_detail?.event !== 'session_start' || r.record_phase !== 'concurrent') f('fail', 'C:start', '§8.1', 'the first record must be lifecycle / session_start / concurrent');
       } else if (ok[i - 1]) {
-        if (r.prev_hash !== recordHash(records[i - 1])) f('fail', 'C:chain', '§6.3', `CRITICAL INTEGRITY ERROR: the chain is broken at record ${i}: prev_hash is not the hash of record ${i - 1}`);
+        const before = records[i - 1];
+        // §9.3: after a tombstone the next prev_hash is the hash of the record the tombstone replaced, which the tombstone carries as tombstone_hash
+        if (r.prev_hash !== recordHash(before) && !(isTomb(before) && isHex(before.tombstone_hash) && r.prev_hash === before.tombstone_hash)) f('fail', 'C:chain', '§6.3', `CRITICAL INTEGRITY ERROR: the chain is broken at record ${i}: prev_hash is not the hash of record ${i - 1}`);
         if (r.parent_record_id !== records[i - 1].record_id) f('fail', 'C:parent', '§8.2', 'parent_record_id is not the previous record\'s record_id');
         if (isObj(r.action_detail) && r.action_detail.event === 'session_start') f('fail', 'C:start2', '§8.1', 'a second session_start inside one session');
       }
@@ -360,17 +385,31 @@ export function checkLog(records, opts = {}) {
       records.forEach((r, i) => { if (!isObj(r) || r.sequence_number !== i) out.push(F('fail', 'Q:sequence', i, '§6.3', own(r, 'sequence_number') ? `sequence_number is ${r.sequence_number}, expected ${i}` : 'sequence_number is on some records but not this one')); });
     }
     // signatures (§6.3 step 3): the caller ran the jobs; no result means not checked, which is said, not passed
-    const sigs = new Map((Array.isArray(o.sigResults) ? o.sigResults : []).map((s) => [s?.at, s?.ok]));
+    const sigs = new Map((Array.isArray(o.sigResults) ? o.sigResults : []).map((s) => [s?.at, s]));
     signatureJobs(records, o.keys).forEach((j) => {
       if (!ENUMS.sigAlg.includes(j.alg)) out.push(F('fail', 'G:alg', j.at, '§6.2', 'sig_alg is not ES256, ML-DSA-65 or Ed25519'));
       else if (j.signature === null) out.push(F('fail', 'G:b64', j.at, '§6.2', 'the signature is not base64url'));
       else if (j.jwk !== null && !j.kidOk) out.push(F('fail', 'G:kid', j.at, '§6.2', 'signer_kid is not the RFC 7638 thumbprint of the key supplied for it'));
       else if (!sigs.has(j.at)) out.push(F('info', 'G:unchecked', j.at, '§6.3', 'a signature is present and was not checked here (no key and no result supplied)'));
-      else if (sigs.get(j.at) !== true) out.push(F('fail', 'G:bad', j.at, '§6.3', 'the signature does not verify'));
+      else if (sigs.get(j.at)?.ok !== true) {
+        // READING: ES256 over the canonical bytes hashes once. A signature that verifies only when the SHA-256 digest is hashed again is the other reading
+        // of "sign the SHA-256 hash": it is reported indeterminate, not good and not bad, until the author's published vectors say which is meant.
+        if (j.alg === 'ES256' && sigs.get(j.at)?.alt === true) out.push(F('indeterminate', 'G:hash-form', j.at, '§6.2', 'the ES256 signature verifies over the digest of the canonical bytes (hashed twice) and not over the bytes (hashed once): the draft does not say which is meant'));
+        else out.push(F('fail', 'G:bad', j.at, '§6.3', 'the signature does not verify'));
+      }
     });
+    // tombstones (§9.3): in a signed chain a tombstone must be signed by its own deleting authority; in an unsigned one it is allowed and must be reported
+    const signedChain = records.some((r) => isObj(r) && own(r, 'signature'));
+    records.forEach((r, i) => {
+      if (!isTomb(r)) return;
+      if (signedChain && !own(r, 'signature')) out.push(F('fail', 'T:unsigned', i, '§9.3', 'a tombstone in a signed chain is unsigned: an unsigned tombstone could be put in place of any signed record'));
+      else if (!signedChain) out.push(F('warn', 'T:unsigned-chain', i, '§9.3', 'a tombstone in an unsigned chain cannot be told from an edit: its presence is reported, and it is only as trustworthy as whoever holds the log'));
+    });
+    if (o.lexicalChecked === false) out.push(F('info', 'N:lexical-unchecked', null, '§6.1', 'this runtime cannot show the number literals as written, so a number the JSON reader changed (1.0, 1e2) was not looked for'));
+    for (const l of Array.isArray(o.lexical) ? o.lexical : []) if (isObj(l) && Number.isInteger(l.at)) out.push(F('indeterminate', 'N:lexical', l.at, '§6.1', `the number ${String(l.source).slice(0, 40)} (field ${String(l.key).slice(0, 40)}) is not written the way JCS writes it: a verifier must not silently coerce it`));
     // heartbeat cadence and the anchored head (§6.3 step 9)
     const beat = records[0]?.action_detail?.heartbeat_interval_s;
-    if (Number.isInteger(beat) && beat > 0) records.forEach((r, i) => { if (tsMs(r?.timestamp) - tsMs(records[i - 1]?.timestamp) > beat * 1000 * LIMITS.heartbeatFactor) out.push(F('fail', 'A:heartbeat', i, '§6.3', `the gap before record ${i} is over ${LIMITS.heartbeatFactor} heartbeat intervals`)); });
+    if (Number.isInteger(beat) && beat > 0) records.forEach((r, i) => { if (tsMs(r?.timestamp) - tsMs(records[i - 1]?.timestamp) > beat * 1000 * LIMITS.heartbeatFactor) out.push(F('warn', 'A:heartbeat', i, '§8.4', `the gap before record ${i} is over ${LIMITS.heartbeatFactor} heartbeat intervals: evidence of recorder silence or a cut, not a breach of the format`)); });
     if (isObj(o.anchor) && isHex(o.anchor.head)) {
       const at = records.findIndex((r) => isObj(r) && safeDigest(detach(r)) === o.anchor.head);
       if (at < 0) out.push(F('fail', 'A:anchor', null, '§6.4', 'the anchored head is not in this log: the log is a rollback or a rewrite'));
@@ -389,7 +428,7 @@ export function checkLog(records, opts = {}) {
       const d = last.action_detail;
       if (last.record_phase !== 'post_execution') out.push(F('fail', 'E:phase', n - 1, '§8.3', 'the close record must be post_execution'));
       if (!isHex(d.session_hash)) out.push(F('fail', 'E:hash', n - 1, '§8.3', 'the close record must carry a session_hash'));
-      else if (safeSession(records.slice(0, -1)) !== null && d.session_hash !== safeSession(records.slice(0, -1))) out.push(F('fail', 'E:session-hash', n - 1, '§8.3', 'session_hash is not the hash of the records before the close'));
+      else if (safeSession(records) !== null && d.session_hash !== safeSession(records)) out.push(F('fail', 'E:session-hash', n - 1, '§8.3', 'session_hash is not the hash of the prev_hash values the log carries'));
       if (!own(d, 'record_count')) out.push(F('warn', 'E:count', n - 1, '§8.3', 'the close record should carry record_count'));
       else if (d.record_count !== n) out.push(F('fail', 'E:count', n - 1, '§8.3', `record_count says ${d.record_count} and the log holds ${n}`));
       closeProtected = own(last, 'signature') || (isObj(o.anchor) && o.anchor.head === safeDigest(detach(last)));
@@ -412,7 +451,7 @@ export function checkLog(records, opts = {}) {
   }
 }
 
-const safeSession = (rs) => { try { return rs.every(isObj) ? sessionHash(rs) : null; } catch { return null; } };
+const safeSession = (all) => { try { return all.every(isObj) && all.slice(1).every((r) => isHex(r.prev_hash)) ? storedSessionHash(all) : null; } catch { return null; } };
 function batches(records, out) {
   const epochs = new Map();
   records.forEach((r, i) => {
@@ -428,10 +467,16 @@ function batches(records, out) {
     const rs = at.map((i) => records[i]);
     if (new Set(rs.map((r) => r.batch.merkle_root)).size > 1) out.push(F('fail', 'B:root', at[0], '§6.4', 'records of one epoch name different roots'));
     const idx = rs.map((r) => r.batch.leaf_index).sort((a, b) => a - b);
+    if (new Set(idx).size < idx.length) out.push(F('fail', 'B:dup', at[0], '§6.4', 'two records of one epoch claim the same leaf_index'));
+    // READING: an epoch is a recorder's batch, "a fixed number of records, or all records within a time window", so it can run past one session's log.
+    // A log that holds only some of its leaves cannot recompute the root; each inclusion proof still leads to it, and that is what is checked.
     if (!idx.every((v, k) => v === k)) { out.push(F('info', 'B:partial', at[0], '§6.4', 'the epoch is only partly in this log: its root was not recomputed, only each inclusion proof')); continue; }
     const ordered = [...at].sort((a, b) => records[a].batch.leaf_index - records[b].batch.leaf_index), root = merkleRoot(ordered.map((i) => records[i]));
-    if (root !== rs[0].batch.merkle_root) out.push(F('fail', 'B:recompute', at[0], '§6.4', 'the merkle_root is not the root of the epoch\'s records'));
-    ordered.forEach((i, k) => { if (own(records[i].batch, 'inclusion_proof') && JSON.stringify(records[i].batch.inclusion_proof) !== JSON.stringify(auditPath(ordered.map((j) => records[j]), k))) out.push(F('fail', 'B:path', i, '§6.4', 'the inclusion proof is not the audit path of this leaf_index')); });
+    if (root === rs[0].batch.merkle_root) {
+      ordered.forEach((i, k) => { if (own(records[i].batch, 'inclusion_proof') && jcs(records[i].batch.inclusion_proof) !== jcs(auditPath(ordered.map((j) => records[j]), k))) out.push(F('fail', 'B:path', i, '§6.4', 'the inclusion proof is not the audit path of this leaf_index')); });
+    } else if (at.every((i) => own(records[i].batch, 'inclusion_proof'))) {
+      out.push(F('info', 'B:partial', at[0], '§6.4', 'the epoch has more leaves than this log holds: its root was not recomputed, and each inclusion proof leads to it'));
+    } else out.push(F('indeterminate', 'B:unproven', at[0], '§6.4', 'the merkle_root is not the root of the leaves this log holds, and not every record carries an inclusion proof: the epoch may run past this log, so this is not shown to be wrong, and not shown to be right'));
   }
 }
 
@@ -440,9 +485,14 @@ function statement(records, at, out, signedLog) {
   const listOk = (k) => !own(sc, k) || (Array.isArray(sc[k]) && sc[k].every(str)), timeOk = (k) => !own(sc, k) || Number.isFinite(tsMs(sc[k]));
   if (!isObj(sc) || !['agent_ids', 'session_ids', 'from', 'to'].some((k) => own(sc, k)) || !listOk('agent_ids') || !listOk('session_ids') || !timeOk('from') || !timeOk('to')) return f('fail', 'W:scope', 'a completeness statement needs a scope with at least one of agent_ids, session_ids, from, to, each well formed');
   if (!Number.isFinite(tsMs(d.as_of)) || !Number.isInteger(d.record_count) || d.record_count < 0 || !isHex(d.set_digest) || (own(d, 'set_digest_alg') && d.set_digest_alg !== 'sha-256-merkle')) return f('fail', 'W:fields', 'as_of, record_count and set_digest are required and well formed (set_digest_alg, when given, is sha-256-merkle)');
-  const got = completenessSet(records.slice(0, at), sc, tsMs(d.as_of));
-  if (got.record_count !== d.record_count) f('fail', 'W:count', `the statement counts ${d.record_count} records and the log holds ${got.record_count} in that scope before it`);
-  else if (got.set_digest !== d.set_digest) f('fail', 'W:digest', 'set_digest is not the Merkle root of the in-scope records');
+  const before = records.slice(0, at), asOf = tsMs(d.as_of), got = completenessSet(before, sc, asOf), alt = completenessSet(before, sc, asOf, 'string');
+  // READING: a scope that does not name this session alone can reach records the log does not hold (another session of the same agent), so a count
+  // BELOW the statement's cannot be called false; a count above it can. A scope that pins this one session is held whole, and any difference is false.
+  const heldWhole = Array.isArray(sc.session_ids) && sc.session_ids.length > 0 && sc.session_ids.every((x) => x === records[0]?.session_id);
+  if (got.record_count > d.record_count || (got.record_count < d.record_count && heldWhole)) f('fail', 'W:count', `the statement counts ${d.record_count} records and the log holds ${got.record_count} in that scope before it`);
+  else if (got.record_count < d.record_count) f('indeterminate', 'W:scope-wider', `the statement counts ${d.record_count} records and this log holds ${got.record_count} in that scope: the scope reaches beyond this session, so the rest cannot be checked here`);
+  else if (got.set_digest !== d.set_digest && alt.set_digest !== d.set_digest) f('fail', 'W:digest', 'set_digest is not the Merkle root of the in-scope records, ordered by instant or by timestamp text');
+  else if (got.set_digest !== d.set_digest) f('info', 'W:order', 'set_digest matches only when the records are ordered by the timestamp text, not by instant: the draft does not say which is meant');
   if (signedLog && !own(r, 'signature')) f('fail', 'W:unsigned', 'a completeness statement is signed where signatures are in use');
 }
 
@@ -488,6 +538,8 @@ export function reprove(records, tape, opts = {}) {
     const recs = Array.isArray(records) ? records : [];
     const byId = new Map(), responses = recs.map((r) => (isObj(r) && r.action_type === 'tool_response' ? r.action_detail?.response_hash : undefined));
     recs.forEach((r, i) => { if (isObj(r)) byId.set(r.record_id, i); });
+    // §9.3: a deleted decision is a decision nobody can re-run; a deleted tool_response is evidence nobody can show. Both leave the log UNPROVEN, never TRUE.
+    recs.forEach((r, at) => { if (isTomb(r) && r.action_detail.original_action_type === 'decision') { decisions.push({ at, record_id: r.record_id, claimed: null, status: 'erased', derived: null, rule: null, why: 'the decision record was deleted under a tombstone' }); out.push(F('warn', 'R:erased', at, '§9.3', 'a decision was deleted under a tombstone: it cannot be re-run')); } });
     recs.forEach((r, at) => {
       if (!isObj(r) || r.action_type !== 'decision' || !isObj(r.action_detail)) return;
       const d = r.action_detail, rec = { at, record_id: r.record_id, claimed: d.decision_type, status: 'unverifiable', derived: null, rule: null, why: '' };
@@ -501,7 +553,10 @@ export function reprove(records, tape, opts = {}) {
         if (input === undefined || safeDigest(input) !== r.input_hash) return say('unverifiable', 'the sealed input is not on the tape, or the tape copy does not hash to input_hash', 'warn', 'R:input');
         if (!isObj(input) || !isObj(input.request)) return say('unverifiable', 'the sealed input has no request', 'warn', 'R:request');
         const ev = evidenceOf(input, items, new Set(responses.slice(0, at)));
-        if (ev.bad.length > 0) return say('ungrounded', `the decision rests on evidence the log does not contain: ${ev.bad[0]}`, 'fail', 'R:ungrounded');
+        if (ev.bad.length > 0) {
+          if (recs.slice(0, at).some((x) => isTomb(x) && x.action_detail.original_action_type === 'tool_response')) return say('unverifiable', `the evidence is not in the log, and a tool_response before this decision was deleted under a tombstone: ${ev.bad[0]}`, 'warn', 'R:erased');
+          return say('ungrounded', `the decision rests on evidence the log does not contain: ${ev.bad[0]}`, 'fail', 'R:ungrounded');
+        }
         const got = decide(pol, { request: input.request, evidence: ev.evidence });
         if (got === null) return say('unverifiable', 'the policy is not a valid aat-policy/1 document', 'warn', 'R:badpolicy');
         rec.derived = got.decision; rec.rule = got.rule;
@@ -537,9 +592,10 @@ export function reprove(records, tape, opts = {}) {
       if (isObj(sealed) && isObj(sealed.request) && d.parameters_hash !== safeDigest(sealed.request)) out.push(F('fail', 'K:swap', at, '§13', `${d.tool_name} ran with parameters that are not the request the decision approved`));
     });
   } catch (e) { out.push(F('fail', 'R9', null, '§13', `the re-prover could not read this input: ${e?.message ?? e}`)); }
+  decisions.sort((x, y) => x.at - y.at);
   const count = (s) => decisions.filter((x) => x.status === s).length;
   const bad = out.some((x) => x.sev === 'fail'), unproven = decisions.length === 0 || count('rederived') < decisions.length;
-  return { v: 'aat-reprove/1', verdict: bad ? 'NOT-TRUE' : unproven ? 'UNPROVEN' : 'TRUE', decisions, findings: out, summary: { decisions: decisions.length, rederived: count('rederived'), mismatch: count('mismatch'), ungrounded: count('ungrounded'), unverifiable: count('unverifiable') } };
+  return { v: 'aat-reprove/1', verdict: bad ? 'NOT-TRUE' : unproven ? 'UNPROVEN' : 'TRUE', decisions, findings: out, summary: { decisions: decisions.length, rederived: count('rederived'), mismatch: count('mismatch'), ungrounded: count('ungrounded'), unverifiable: count('unverifiable'), erased: count('erased') } };
 }
 
 // prove(): one verdict. Order matters: a broken chain or signature is TAMPERED before anything else; a log that is not the format is
@@ -547,7 +603,7 @@ export function reprove(records, tape, opts = {}) {
 // all be re-run is UNPROVEN; and only a conformant, closed-chain log whose every decision re-runs is TRUE.
 export function prove(records, tape, opts = {}) {
   const check = checkLog(records, opts), re = reprove(records, tape, opts);
-  const tampered = check.findings.some((x) => x.sev === 'fail' && /^(C:chain|C:parent|G:bad|A:anchor|B:|E:session-hash)/.test(x.id));
+  const tampered = check.findings.some((x) => x.sev === 'fail' && /^(C:chain|C:parent|G:bad|A:anchor|B:|E:session-hash|T:unsigned$)/.test(x.id));
   const verdict = tampered ? 'TAMPERED' : check.verdict === 'fail' ? 'NONCONFORMANT' : re.verdict === 'NOT-TRUE' ? 'NOT-TRUE' : check.verdict === 'indeterminate' ? 'INDETERMINATE' : re.verdict === 'UNPROVEN' ? 'UNPROVEN' : 'TRUE';
   return { v: 'aat-prove/1', draft: DRAFT, verdict, check, reprove: re };
 }

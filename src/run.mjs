@@ -4,10 +4,10 @@
 //
 //   execute({ signer, runJobs, n })  → { v, n, summary, rows }       summary is what claims.mjs rules on; rows are every case, for anyone who wants to look
 import * as A from './aat.mjs';
-import { buildRun, TAMPERS, POLICY, copyRun, reseal } from './scenario.mjs';
+import { buildRun, TAMPERS, POLICY, copyRun, reseal, erase } from './scenario.mjs';
 
 export const RUN_VERSION = 'aat-run/1';
-const FAILING = ['fail'];
+const FAILING = ['fail', 'indeterminate'];
 const failIds = (p) => [...new Set([...p.check.findings, ...p.reprove.findings].filter((f) => FAILING.includes(f.sev)).map((f) => f.id))];
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const closure = { model_weights_digest: `sha256:${'a'.repeat(64)}`, tokenizer_digest: `sha256:${'b'.repeat(64)}`, chat_template_digest: `sha256:${'c'.repeat(64)}`, engine_build_digest: `sha256:${'d'.repeat(64)}`,
@@ -21,7 +21,7 @@ export function execute({ signer, runJobs, n = 60 }) {
   const opts = (recs, extra = {}) => ({ keys, sigResults: runJobs(A.signatureJobs(recs, keys)), consequential: ['payment_transfer'], highRisk: true, stateChanging: ['payment_transfer'], gatedTools: ['payment_transfer'], ...extra });
   const prove = (x, extra) => A.prove(x.records, x.tape, opts(x.records, extra));
   const pin = `sha256:${A.digestOf(POLICY)}`;
-  const s = { runs: n, conformant: 0, trueVerdict: 0, deterministic: 0, decisions: { approve: 0, reject: 0, escalate: 0 }, closedProtected: 0, tamper: {}, truncation: { tried: 0, inconclusive: 0, neverComplete: 0, anchorCaught: 0 }, model: { claims: 0, caught: 0, named: 0, honestRederived: 0, honest: 0, altered: 0, alteredCaught: 0, undeclaredHeld: 0 } };
+  const s = { runs: n, conformant: 0, trueVerdict: 0, deterministic: 0, decisions: { approve: 0, reject: 0, escalate: 0 }, closedProtected: 0, tamper: {}, truncation: { tried: 0, inconclusive: 0, neverComplete: 0, anchorCaught: 0 }, erasure: { tried: 0, verified: 0, reported: 0, trueAfter: 0, decisionTried: 0, decisionUnproven: 0 }, model: { claims: 0, caught: 0, named: 0, honestRederived: 0, honest: 0, altered: 0, alteredCaught: 0, undeclaredHeld: 0 } };
   for (const t of TAMPERS) s.tamper[t.id] = { layer: t.layer, applied: 0, caught: 0, named: 0, chainOnlyAccepted: 0, withAnchorCaught: 0, withPinCaught: 0, passedUnanchored: 0 };
   for (let i = 0; i < n; i++) {
     const seed = `aac-${i}`, honest = buildRun(seed, signer), again = buildRun(seed, signer), head = A.recordHash(honest.records.at(-1));
@@ -41,12 +41,23 @@ export function execute({ signer, runJobs, n = 60 }) {
         if (prove(x, { anchor: { head } }).verdict === 'TAMPERED') row.withAnchorCaught++;
         if (t.id === 'policy-swap') { if (prove(x, { pinnedPolicies: [pin] }).verdict === 'NOT-TRUE') row.withPinCaught++; }
       } else {
-        const want = { chain: 'TAMPERED', format: 'NONCONFORMANT', truth: 'NOT-TRUE' }[t.layer];
+        const want = { chain: 'TAMPERED', format: 'NONCONFORMANT', truth: 'NOT-TRUE', erasure: 'TAMPERED', number: 'INDETERMINATE' }[t.layer];
         if (p.verdict === want) row.caught++;
         if (t.expect.some((e) => ids.includes(e))) row.named++;
         if (chainOnly === 'pass') row.chainOnlyAccepted++;
       }
       rows.push({ seed, tamper: t.id, layer: t.layer, verdict: p.verdict, chain: chainOnly, ids });
+    }
+    // §9.3 the honest erasure: one record deleted under a signed tombstone still verifies, and says so; a deleted decision can no longer be re-run, so the log is UNPROVEN
+    {
+      const x = erase(honest, 1, signer), p = prove(x), cp = A.checkLog(x.records, opts(x.records));
+      s.erasure.tried++;
+      if ([cp.verdict === 'pass', cp.completeness.tail === 'closed', cp.completeness.closeProtected === true, cp.findings.every((f) => f.sev === 'info')].every(Boolean)) s.erasure.verified++;
+      if (cp.findings.filter((f) => f.id === 'T:erased').map((f) => f.at).join() === '1') s.erasure.reported++;
+      if (p.verdict === 'TRUE') s.erasure.trueAfter++;
+      const di = honest.records.findIndex((r) => r.action_type === 'decision'), y = erase(honest, di, signer);
+      s.erasure.decisionTried++;
+      if (prove(y).verdict === 'UNPROVEN') s.erasure.decisionUnproven++;
     }
     // the tail: drop the close and the last record
     for (const keep of [honest.records.length - 1, honest.records.length - 2]) {

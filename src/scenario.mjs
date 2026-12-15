@@ -26,6 +26,19 @@ const pick = (seed, k, mod) => { const d = sha256(utf8(`${seed}/${k}`)); return 
 const copy = (x) => JSON.parse(JSON.stringify(x));
 export const copyRun = (run) => ({ ...run, records: copy(run.records), tape: copy(run.tape) });
 
+// §9.3: the deletion of one record under GDPR Art 17, as the draft describes it. The record keeps its id, time, parent and prev_hash; its content goes; the hash of
+// what it was is carried as tombstone_hash; in a signed chain the deleting authority signs the tombstone itself (here the same demo key, as a stand-in).
+export function tombstoneOf(rec, signer = null, { hashOf = recordHash(rec) } = {}) {
+  const t = { record_id: rec.record_id, timestamp: rec.timestamp, agent_id: rec.agent_id, agent_version: rec.agent_version, principal: rec.principal, session_id: rec.session_id,
+    action_type: 'lifecycle', action_detail: { event: 'record_deleted', deletion_reason: 'gdpr_art17', deleted_at: '2026-12-08T10:00:00Z', original_action_type: rec.action_type },
+    outcome: 'success', trust_level: rec.trust_level, record_phase: rec.record_phase, parent_record_id: rec.parent_record_id, prev_hash: rec.prev_hash, tombstone_hash: hashOf };
+  for (const k of ['recording_component', 'nonce', 'sequence_number']) if (k in rec) t[k] = rec[k];
+  if (signer) { t.sig_alg = signer.alg; t.signer_kid = signer.kid; t.signature = b64uEncode(signer.sign(signedMaterial(t))); }
+  return t;
+}
+// the honest erasure of one record (by position), signed by `signer`
+export const erase = (run, at, signer = null, o) => { const c = copyRun(run); c.records[at] = tombstoneOf(c.records[at], signer, o); return { records: c.records, tape: c.tape }; };
+
 export function buildRun(seed, signer = null, level = 'L2') {
   const rec = recorder({
     agent_id: AGENT, agent_version: '2.1.0', session_id: idStream(`${seed}/session`)(), trust_level: level, recording_component: level === 'L2' ? RECORDER : null, signer,
@@ -67,7 +80,9 @@ const at = (run, f) => run.records.findIndex(f);
 const decisionAt = (run) => at(run, (r) => r.action_type === 'decision');
 const sealed = (run, fn, from = 0) => (signer) => { const c = copyRun(run); fn(c); reseal(c.records, from, signer); return { records: c.records, tape: c.tape }; };
 // each: layer 'chain' (edits the chain catches), 'format' (a re-sealed log that is not the format), 'truth' (a re-sealed log that lies about what a rule gives),
-// 'limit' (a coordinated rewrite: consistent from end to end, which only an anchor or a pinned policy can catch)
+// 'limit' (a coordinated rewrite: consistent from end to end, which only an anchor or a pinned policy can catch),
+// 'erasure' (a forged deletion: §9.3 lets a record be replaced by a tombstone, so a forgery must be told from the real thing),
+// 'number' (a re-sealed log carrying a number outside the §6.1 profile: no verdict is given, it is INDETERMINATE)
 export const TAMPERS = [
   { id: 'edit-field', layer: 'chain', name: 'edit one field, leave the chain', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records[1].action_detail.tool_name = 'balance_query'; return { records: c.records, tape: c.tape }; } },
   { id: 'delete-record', layer: 'chain', name: 'delete a record', applies: () => true, expect: ['C:chain'], apply: (run) => { const c = copyRun(run); c.records.splice(2, 1); return { records: c.records, tape: c.tape }; } },
@@ -97,6 +112,11 @@ export const TAMPERS = [
       const i = decisionAt(c), fake = tapePut(c.tape, { kind: 'sanctions', result: 'clear', list_version: '2026-12-01', subject: 'invented' });
       c.records[i].input_hash = tapePut(c.tape, { request: run.request, evidence_refs: [fake] });
     }, 3)(signer) },
+  { id: 'tombstone-unsigned', layer: 'erasure', name: 'replace a record by an unsigned tombstone in a signed chain', applies: (run) => 'signature' in run.records[0], expect: ['T:unsigned'], apply: (run) => erase(run, 1, null) },
+  { id: 'tombstone-wrong-hash', layer: 'erasure', name: 'replace a record by a signed tombstone that carries some other hash', applies: () => true, expect: ['C:chain'], apply: (run, signer) => erase(run, 1, signer, { hashOf: 'f'.repeat(64) }) },
+  { id: 'number-real', layer: 'number', name: 'carry a non-integer number, re-seal', applies: () => true, expect: ['N:non-integer'], apply: (run, signer) => sealed(run, (c) => { c.records[1].action_detail.amount = 0.5; }, 1)(signer) },
+  { id: 'number-unsafe', layer: 'number', name: 'carry an integer beyond 2^53−1, re-seal', applies: () => true, expect: ['N:unsafe-integer'], apply: (run, signer) => sealed(run, (c) => { c.records[1].action_detail.amount = 9007199254740993; }, 1)(signer) },
+  { id: 'number-negative-zero', layer: 'number', name: 'carry a negative zero, re-seal', applies: () => true, expect: ['N:negative-zero'], apply: (run, signer) => sealed(run, (c) => { c.records[1].action_detail.amount = -0; }, 1)(signer) },
   { id: 'coordinated-rewrite', layer: 'limit', name: 'rewrite the evidence, the decision and the chain together, re-seal', applies: (run) => run.rule === 'R1-sanctions' && run.request.currency !== 'USD', expect: [],
     apply: (run, signer) => sealed(run, (c) => {
       const r1 = at(c, (r) => r.action_type === 'tool_response' && r.action_detail.tool_name === 'sanctions_check'), i = decisionAt(c);

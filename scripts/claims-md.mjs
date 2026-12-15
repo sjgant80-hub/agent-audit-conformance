@@ -23,6 +23,15 @@ made-up scenarios when a falsification did not behave as its name says. The bars
 What the seal freezes is the kernel, the scenarios, the run assembler and the bars, before the run that is committed. A reader should weigh it accordingly: the run
 shows the kernel does what its tests say on made-up logs, and the tests, the mutation gate and the RFC test vectors are what carry the weight.
 
+## Round two: what this run supersedes, said plainly
+
+The first sealed run (seal \`a2db4238be91\`, committed at \`e7e738d\` and \`b6b1b91\`; 60 made-up logs; mutation gate 568 of 568; A1 to A7 passed, D1 red) is not deleted. It stays in
+the git history, and the page says it was superseded. On 14 December 2026 an adversarial review of the twelve readings of the draft found defects in the kernel it had
+sealed: a deletion the draft requires (9.3) read as tampering; a number outside the numeric profile (6.1) was a warning, not an indeterminate; an epoch that runs past one
+log (6.4) could be called tampered; a heartbeat gap (8.4) was a failure; a completeness statement over a scope wider than the log (8.5) gave a false count failure.
+Those were fixed in the kernel, the kernel was sealed again, and this run was made again from the new seal. The bars A1 to A7 and D1 are the same words as in round
+one. A8 and A9 are new, written before this run, and ask for the fixed behaviour. A reading that is still open stays marked open on the page.
+
 ## The claims
 
 ${CLAIMS.map((c) => `**${c.id} · ${c.name}.** ${c.bar.charAt(0).toUpperCase()}${c.bar.slice(1)}.`).join('\n\n')}

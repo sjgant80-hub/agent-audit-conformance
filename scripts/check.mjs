@@ -16,7 +16,7 @@ if (log.records.length === 0) die(`${file} holds no records${log.errors.length ?
 const tape = opt('--tape') ? read(opt('--tape'), 'the tape') : A.newTape(), keys = opt('--keys') ? read(opt('--keys'), 'the keys') : {};
 const tools = (opt('--tools') ?? '').split(',').map((x) => x.trim()).filter(Boolean), head = opt('--head');
 const sigResults = runJobs(A.signatureJobs(log.records, keys));
-const p = A.prove(log.records, tape, { keys, sigResults, ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(opt('--pin') ? { pinnedPolicies: opt('--pin').split(',') } : {}) });
+const p = A.prove(log.records, tape, { keys, sigResults, lexical: log.lexical, lexicalChecked: log.lexicalChecked, ...(head ? { anchor: { head } } : {}), ...(tools.length ? { highRisk: true, stateChanging: tools, consequential: tools, gatedTools: tools } : {}), ...(opt('--pin') ? { pinnedPolicies: opt('--pin').split(',') } : {}) });
 if (args.includes('--json')) console.log(JSON.stringify({ verdict: p.verdict, draft: p.draft, check: p.check, reprove: p.reprove, mapping: A.mapping(log.records, p.check), unreadableLines: log.errors }, null, 1));
 else {
   console.log(`${p.verdict} · ${log.records.length} records · conformance ${p.check.verdict} · re-run ${p.reprove.verdict} · tail ${p.check.completeness.tail}${log.errors.length ? ` · ${log.errors.length} unreadable line(s) left out` : ''}`);

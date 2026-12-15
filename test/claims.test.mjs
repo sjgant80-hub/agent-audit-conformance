@@ -6,9 +6,10 @@ const tamper = (layer, ids, over = {}) => Object.fromEntries(ids.map((id) => [id
 const good = () => ({ summary: {
   runs: 60, conformant: 60, trueVerdict: 60, deterministic: 60, closedProtected: 60, decisions: { approve: 40, reject: 10, escalate: 10 },
   tamper: { ...tamper('chain', ['edit-field', 'delete-record', 'insert-record', 'reorder', 'edit-close', 'flip-signature']), ...tamper('format', ['backdate', 'drop-principal', 'null-authority', 'late-denial', 'repeat-id']),
-    ...tamper('truth', ['flip-decision', 'half-rewrite', 'approve-then-bigger', 'ungrounded']),
+    ...tamper('truth', ['flip-decision', 'half-rewrite', 'approve-then-bigger', 'ungrounded']), ...tamper('erasure', ['tombstone-unsigned', 'tombstone-wrong-hash']), ...tamper('number', ['number-real', 'number-unsafe', 'number-negative-zero']),
     ...tamper('limit', ['coordinated-rewrite', 'policy-swap'], { 'coordinated-rewrite': { caught: 0, named: 0, withAnchorCaught: 10, passedUnanchored: 10 }, 'policy-swap': { caught: 0, named: 0, withAnchorCaught: 10, withPinCaught: 10, passedUnanchored: 10 } }) },
   truncation: { tried: 120, inconclusive: 120, neverComplete: 120, anchorCaught: 120 },
+  erasure: { tried: 60, verified: 60, reported: 60, trueAfter: 60, decisionTried: 60, decisionUnproven: 60 },
   model: { claims: 360, caught: 360, named: 360, honest: 60, honestRederived: 60, altered: 60, alteredCaught: 60, undeclaredHeld: 60 },
   draftExample: { checked: 7, verdict: 'fail', sessionIdNotUuid: 7, hashCutShort: 6 },
 } });
@@ -17,16 +18,16 @@ const mut = (fn) => { const r = good(); fn(r.summary); return by(r); };
 
 test('with no run every claim is pending: never passed, never failed, by default', () => {
   for (const bad of [null, undefined, 7, 'x', {}, [], { summary: {} }, { summary: { runs: 0, tamper: {} } }, { summary: { runs: 60 } }, { summary: { runs: 60, tamper: null } }, { summary: { runs: -1, tamper: {} } }, { summary: { runs: 1.5, tamper: {} } }]) {
-    assert.deepEqual(K.verdicts(bad).map((v) => v.pass), Array(8).fill(null), JSON.stringify(bad)); assert.deepEqual(K.receipts(bad), []);
+    assert.deepEqual(K.verdicts(bad).map((v) => v.pass), Array(10).fill(null), JSON.stringify(bad)); assert.deepEqual(K.receipts(bad), []);
     for (const v of K.verdicts(bad)) assert.equal(v.result, 'the run has not been made');
   }
   assert.deepEqual(K.verdicts(null).map((v) => [v.id, v.name, v.bar]), K.CLAIMS.map((c) => [c.id, c.name, c.bar]));
-  assert.deepEqual(K.CLAIMS.map((c) => c.id), ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'D1']);
+  assert.deepEqual(K.CLAIMS.map((c) => c.id), ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'D1']);
 });
 
 test('a whole good run: every claim passes but D1, the draft\'s own example, which fails and is kept', () => {
   const v = by(good());
-  for (const id of ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7']) assert.equal(v[id].pass, true, id);
+  for (const id of ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9']) assert.equal(v[id].pass, true, id);
   assert.equal(v.D1.pass, false);
   assert.match(v.A1.result, /60 of 60 runs checked clean, 60 re-ran TRUE, 60 ended in a signed close, 60 came out the same twice; decisions: 40 approve, 10 reject, 10 escalate/);
   assert.match(v.A2.result, /edit-field 10\/10, delete-record 10\/10/);
@@ -34,6 +35,8 @@ test('a whole good run: every claim passes but D1, the draft\'s own example, whi
   assert.match(v.A5.result, /20 coordinated rewrites: 20 passed as TRUE with no anchor \(the limit, measured\); 20 caught with the head anchored; of 10 policy swaps, 10 caught with the policy pinned/);
   assert.match(v.A6.result, /120 cut tails: 120 reported inconclusive, 120 never reported complete, 120 caught/);
   assert.match(v.A7.result, /360 of 360 open closures refused \(360 naming the missing piece\); 60 of 60 whole closures re-run to the recorded digest; 60 of 60 altered outputs refused; 60 of 60 undeclared/);
+  assert.match(v.A8.result, /60 of 60 lawful deletions verified clean \(60 reported the erasure, 60 still re-ran TRUE\); 60 of 60 deleted decisions held as unproven; forged: tombstone-unsigned 10\/10, tombstone-wrong-hash 10\/10/);
+  assert.match(v.A9.result, /reported indeterminate, by the named check: number-real 10\/10, number-unsafe 10\/10, number-negative-zero 10\/10/);
   assert.match(v.D1.result, /the check says fail for a log of 7 records.*7 records with a session_id that is not a UUID, 6 with a prev_hash/);
   assert.equal(mut((s) => { s.draftExample.verdict = 'pass'; }).D1.pass, true);
   assert.equal(mut((s) => { s.draftExample.checked = 0; s.draftExample.verdict = 'pass'; }).D1.pass, false);
@@ -64,6 +67,26 @@ test('A4: the conformance check alone must have accepted all of them, and re-run
     assert.equal(mut((s) => { s.tamper[t].applied = 0; s.tamper[t].caught = 0; s.tamper[t].named = 0; s.tamper[t].chainOnlyAccepted = 0; }).A4.pass, false, `${t} none applied`);
   }
   assert.equal(mut((s) => { delete s.tamper.ungrounded; }).A4.pass, false);
+});
+
+test('A8: a lawful deletion must verify clean and re-run, a deleted decision must be held, a forged tombstone must be caught by name', () => {
+  for (const k of ['verified', 'reported', 'trueAfter', 'decisionUnproven']) assert.equal(mut((s) => { s.erasure[k] = 59; }).A8.pass, false, k);
+  for (const k of ['tried', 'decisionTried']) assert.equal(mut((s) => { s.erasure[k] = 59; }).A8.pass, false, k);
+  assert.equal(mut((s) => { s.erasure = { tried: 0, verified: 0, reported: 0, trueAfter: 0, decisionTried: 0, decisionUnproven: 0 }; }).A8.pass, false, 'no erasures tried is no pass');
+  assert.equal(mut((s) => { delete s.erasure; }).A8.pass, false);
+  for (const t of ['tombstone-unsigned', 'tombstone-wrong-hash']) {
+    assert.equal(mut((s) => { s.tamper[t].caught = 9; }).A8.pass, false, `${t} caught`); assert.equal(mut((s) => { s.tamper[t].named = 9; }).A8.pass, false, `${t} named`);
+    assert.equal(mut((s) => { s.tamper[t].applied = 0; s.tamper[t].caught = 0; s.tamper[t].named = 0; }).A8.pass, false, `${t} never applied`); assert.equal(mut((s) => { delete s.tamper[t]; }).A8.pass, false, `${t} missing`);
+  }
+  assert.equal(mut((s) => { s.tamper.extra = { layer: 'erasure', applied: 1, caught: 1, named: 1 }; }).A8.pass, false);
+});
+
+test('A9: a number outside the profile gets no verdict, every kind, caught by name', () => {
+  for (const t of ['number-real', 'number-unsafe', 'number-negative-zero']) {
+    assert.equal(mut((s) => { s.tamper[t].caught = 9; }).A9.pass, false, `${t} caught`); assert.equal(mut((s) => { s.tamper[t].named = 9; }).A9.pass, false, `${t} named`);
+    assert.equal(mut((s) => { s.tamper[t].applied = 0; s.tamper[t].caught = 0; s.tamper[t].named = 0; }).A9.pass, false, `${t} never applied`); assert.equal(mut((s) => { delete s.tamper[t]; }).A9.pass, false, `${t} missing`);
+  }
+  assert.equal(mut((s) => { s.tamper.extra = { layer: 'number', applied: 1, caught: 1, named: 1 }; }).A9.pass, false);
 });
 
 test('A5: unanchored passes are the measured limit, not a failure; an uncaught anchored rewrite or an unpinned swap is', () => {

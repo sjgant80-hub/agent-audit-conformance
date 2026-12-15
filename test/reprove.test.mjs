@@ -22,7 +22,7 @@ test('honest runs re-derive: approve, reject, escalate, each under the rule that
   for (const [run, want, rule] of [[approve, 'approve', 'default'], [reject, 'reject', 'R1-sanctions'], [escalate, 'escalate', 'R3-limit'], [usd, 'reject', 'R2-currency']]) {
     const r = re(run);
     assert.equal(r.verdict, 'TRUE'); assert.deepEqual(r.findings, []); assert.equal(r.v, 'aat-reprove/1');
-    assert.deepEqual(r.summary, { decisions: 1, rederived: 1, mismatch: 0, ungrounded: 0, unverifiable: 0 });
+    assert.deepEqual(r.summary, { decisions: 1, rederived: 1, mismatch: 0, ungrounded: 0, unverifiable: 0, erased: 0 });
     const d = r.decisions[0]; assert.deepEqual([d.status, d.derived, d.rule, d.claimed, d.at, d.record_id], ['rederived', want, rule, want, 3, run.records[3].record_id]);
     assert.equal(d.why, `re-run under rule ${rule}: ${want}`);
     assert.equal(pr(run).verdict, 'TRUE');

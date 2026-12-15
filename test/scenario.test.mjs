@@ -112,11 +112,11 @@ test('reseal makes the chain, the close and the signatures good again from a rec
   const open = copyRun(byRule.approve).records.slice(0, -1); reseal(open, 0, signer); assert.equal('session_hash' in open.at(-1).action_detail, false, 'a log with no close gets no session hash'); assert.equal('record_count' in open.at(-1).action_detail, false);
 });
 
-test('the catalogue: ids are unique, layers are the four, every one has a name and an expectation of the right kind', () => {
-  assert.equal(new Set(TAMPERS.map((t) => t.id)).size, TAMPERS.length); assert.equal(TAMPERS.length, 17);
+test('the catalogue: ids are unique, layers are the six, every one has a name and an expectation of the right kind', () => {
+  assert.equal(new Set(TAMPERS.map((t) => t.id)).size, TAMPERS.length); assert.equal(TAMPERS.length, 22);
   const layers = {}; for (const t of TAMPERS) { layers[t.layer] = (layers[t.layer] ?? 0) + 1; assert.ok(t.name.length > 10); assert.equal(typeof t.apply, 'function'); assert.equal(typeof t.applies, 'function'); assert.ok(Array.isArray(t.expect)); assert.equal(t.expect.length === 0, t.layer === 'limit', t.id); }
-  assert.deepEqual(layers, { chain: 6, format: 5, truth: 4, limit: 2 });
-  assert.deepEqual(TAMPERS.map((t) => t.id), ['edit-field', 'delete-record', 'insert-record', 'reorder', 'edit-close', 'flip-signature', 'backdate', 'drop-principal', 'null-authority', 'late-denial', 'repeat-id', 'flip-decision', 'half-rewrite', 'approve-then-bigger', 'ungrounded', 'coordinated-rewrite', 'policy-swap']);
+  assert.deepEqual(layers, { chain: 6, format: 5, truth: 4, erasure: 2, number: 3, limit: 2 });
+  assert.deepEqual(TAMPERS.map((t) => t.id), ['edit-field', 'delete-record', 'insert-record', 'reorder', 'edit-close', 'flip-signature', 'backdate', 'drop-principal', 'null-authority', 'late-denial', 'repeat-id', 'flip-decision', 'half-rewrite', 'approve-then-bigger', 'ungrounded', 'tombstone-unsigned', 'tombstone-wrong-hash', 'number-real', 'number-unsafe', 'number-negative-zero', 'coordinated-rewrite', 'policy-swap']);
 });
 
 test('which falsification fits which run', () => {
@@ -126,7 +126,7 @@ test('which falsification fits which run', () => {
   assert.deepEqual(fits(byRule.reject), no('approve-then-bigger'));
   assert.deepEqual(fits(byRule.escalate), no('late-denial', 'coordinated-rewrite', 'approve-then-bigger'));
   assert.deepEqual(fits(byRule.usd), no('coordinated-rewrite', 'approve-then-bigger'));
-  const unsigned = find((r) => r.decision === 'approve', 'L1', null); assert.deepEqual(fits(unsigned), no('edit-close', 'flip-signature', 'null-authority', 'late-denial', 'flip-decision', 'coordinated-rewrite', 'policy-swap'));
+  const unsigned = find((r) => r.decision === 'approve', 'L1', null); assert.deepEqual(fits(unsigned), no('edit-close', 'flip-signature', 'null-authority', 'late-denial', 'flip-decision', 'tombstone-unsigned', 'coordinated-rewrite', 'policy-swap'));
   const rj = find((r) => r.rule === 'R1-sanctions' && r.request.currency === 'USD', 'L2', signer); assert.equal(TAMPERS.find((t) => t.id === 'coordinated-rewrite').applies(rj), false, 'a refusal that is also a currency refusal stays a refusal when the sanctions are cleared');
 });
 
@@ -136,7 +136,7 @@ test('every falsification does what it says, on every kind of run: caught by the
     const head = A.recordHash(run.records.at(-1)), before = JSON.stringify(run);
     for (const t of TAMPERS) {
       if (!t.applies(run)) continue;
-      const x = t.apply(run, signer), p = A.prove(x.records, x.tape, opts(x.records)), ids = [...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail').map((f) => f.id);
+      const x = t.apply(run, signer), p = A.prove(x.records, x.tape, opts(x.records)), ids = [...p.check.findings, ...p.reprove.findings].filter((f) => f.sev === 'fail' || f.sev === 'indeterminate').map((f) => f.id);
       assert.equal(JSON.stringify(run), before, `${t.id} left the honest run alone`);
       if (t.layer === 'limit') {
         assert.equal(p.verdict, 'TRUE', `${name} ${t.id} passes alone`);
@@ -144,7 +144,7 @@ test('every falsification does what it says, on every kind of run: caught by the
         if (t.id === 'policy-swap') assert.equal(A.prove(x.records, x.tape, opts(x.records, { pinnedPolicies: [pin] })).verdict, 'NOT-TRUE');
       } else {
         assert.ok(t.expect.some((e) => ids.includes(e)), `${name} ${t.id}: wanted ${t.expect} got ${ids}`);
-        assert.equal(p.verdict, { chain: 'TAMPERED', format: 'NONCONFORMANT', truth: 'NOT-TRUE' }[t.layer], `${name} ${t.id}`);
+        assert.equal(p.verdict, { chain: 'TAMPERED', format: 'NONCONFORMANT', truth: 'NOT-TRUE', erasure: 'TAMPERED', number: 'INDETERMINATE' }[t.layer], `${name} ${t.id}`);
         assert.equal(A.checkLog(x.records, opts(x.records)).verdict === 'pass', t.layer === 'truth', `${name} ${t.id}: only a truth forgery passes the conformance check alone`);
       }
     }

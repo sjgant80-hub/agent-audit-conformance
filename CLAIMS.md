@@ -17,6 +17,15 @@ made-up scenarios when a falsification did not behave as its name says. The bars
 What the seal freezes is the kernel, the scenarios, the run assembler and the bars, before the run that is committed. A reader should weigh it accordingly: the run
 shows the kernel does what its tests say on made-up logs, and the tests, the mutation gate and the RFC test vectors are what carry the weight.
 
+## Round two: what this run supersedes, said plainly
+
+The first sealed run (seal `a2db4238be91`, committed at `e7e738d` and `b6b1b91`; 60 made-up logs; mutation gate 568 of 568; A1 to A7 passed, D1 red) is not deleted. It stays in
+the git history, and the page says it was superseded. On 14 December 2026 an adversarial review of the twelve readings of the draft found defects in the kernel it had
+sealed: a deletion the draft requires (9.3) read as tampering; a number outside the numeric profile (6.1) was a warning, not an indeterminate; an epoch that runs past one
+log (6.4) could be called tampered; a heartbeat gap (8.4) was a failure; a completeness statement over a scope wider than the log (8.5) gave a false count failure.
+Those were fixed in the kernel, the kernel was sealed again, and this run was made again from the new seal. The bars A1 to A7 and D1 are the same words as in round
+one. A8 and A9 are new, written before this run, and ask for the fixed behaviour. A reading that is still open stays marked open on the page.
+
 ## The claims
 
 **A1 · It emits conformant logs, and re-runs them true.** Every one of the made-up agent runs, written by the recorder, checks clean against the draft with nothing to say (no failure and no warning), ends in a close record that is signed, re-runs to TRUE, and written again from the same seed is byte for byte the same; and the runs hold all three decisions (approve, reject, escalate) at least 5 times each, so the run is not one easy case.
@@ -32,6 +41,10 @@ shows the kernel does what its tests say on made-up logs, and the tests, the mut
 **A6 · A cut tail is never called complete.** A log with its close and its last record cut off is never reported as closed or complete (it is reported as inconclusive), every time, and is caught as TAMPERED every time once the chain head was anchored.
 
 **A7 · A model decision is called reproducible only on a closed closure.** A decision that claims to be reproducible (draft section 13) is refused as NOT-TRUE, naming the missing piece, whichever one of the six pieces of its closure (weights, tokenizer, chat template, engine build, decoding configuration, environment) is missing, every time; with the closure whole and a runner supplied, the decision is re-run and matches every time; with the output altered it is refused every time; a decision that does not say how it can be re-run is held as UNPROVEN every time.
+
+**A8 · A lawful deletion verifies, and a forged one is caught.** A record deleted the way draft section 9.3 describes (replaced by a signed tombstone that carries the hash of what it replaced) leaves the log conformant, closed and protected, with the erasure reported as a finding and nothing else to say, and the decisions still re-run to TRUE, every time; a deleted decision leaves the log UNPROVEN, since it can no longer be re-run, every time; a tombstone left unsigned in a signed chain, or one that carries some other hash, is caught as TAMPERED, by the check named for it in advance, every time.
+
+**A9 · A number outside the draft's profile gets no verdict.** A log changed by someone who holds the key, and carrying a number outside the numeric profile of draft section 6.1 (a non-integer real, an integer beyond 2^53 minus 1, a negative zero), is given no verdict, INDETERMINATE, by the check named for it in advance, every time: it is neither passed nor called tampered.
 
 **D1 · The draft's own worked example is a usable test vector.** A log made from the shapes of the worked example in the draft's Appendix A (a session_id that is not a UUID, hash values cut short with an ellipsis) passes the conformance check, so that the draft's example can serve as a test vector for a verifier.
 

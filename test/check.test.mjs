@@ -165,9 +165,9 @@ test('§3.3 size limits: over 64 KB is a warning, over 256 KB is a refusal, at e
   assert.deepEqual(only(sized(262145), 'Z:size').map((f) => f.sev), ['fail']);
 });
 
-test('§6.1 numbers outside the profile: a real number is a warning, an unsafe integer or a negative zero makes the verdict indeterminate, an unserialisable value fails', () => {
+test('§6.1 numbers outside the profile: a real number, an unsafe integer or a negative zero each make the verdict indeterminate (§6.1: no silent coercion), an unserialisable value fails', () => {
   const log = (v) => A.checkLog(mini('L1', {}, (r) => r.append('decision', { decision_type: 'x', v })));
-  const res = log(0.5); assert.deepEqual(only(res, 'N:non-integer').map((f) => f.sev), ['warn']); assert.equal(res.verdict, 'pass');
+  const res = log(0.5); assert.deepEqual(only(res, 'N:non-integer').map((f) => f.sev), ['indeterminate']); assert.equal(res.verdict, 'indeterminate');
   assert.match(only(res, 'N:non-integer')[0].msg, /\$\.action_detail\.v/);
   const big = log(9007199254740993); assert.equal(big.verdict, 'indeterminate'); assert.deepEqual(only(big, 'N:unsafe-integer').map((f) => f.sev), ['indeterminate']);
   assert.equal(log(-0).verdict, 'indeterminate'); assert.equal(log(9007199254740991).verdict, 'pass');
@@ -241,7 +241,7 @@ test('§6.3 step 3 signatures: a bad one fails, one nobody checked is said so, a
 
 test('§6.3 step 9 heartbeat cadence and the §6.4 anchored head', () => {
   const mk = (interval, step) => { const r = A.recorder({ agent_id: 'urn:agent:m', agent_version: '1.0.0', principal: { principal_type: 'service', principal_id: 'urn:svc:m', authority_ref: null }, session_id: A.idStream('hb')(), now: A.clock(Date.UTC(2026, 0, 1), step), id: A.idStream('hbi') }); r.start({ heartbeat_interval_s: interval }); r.append('lifecycle', { event: 'heartbeat' }); r.close(); return r.records; };
-  assert.deepEqual(only(A.checkLog(mk(1, 3000)), 'A:heartbeat').map((f) => f.at), [1, 2], 'a 3 s gap against a 1 s cadence');
+  assert.deepEqual(only(A.checkLog(mk(1, 3000)), 'A:heartbeat').map((f) => [f.at, f.sev]), [[1, 'warn'], [2, 'warn']], 'a 3 s gap against a 1 s cadence is evidence, not a breach');
   assert.equal(only(A.checkLog(mk(2, 3000)), 'A:heartbeat').length, 0, 'within twice the cadence');
   assert.equal(only(A.checkLog(mk(1, 2000)), 'A:heartbeat').length, 0, 'exactly twice is not over it');
   assert.equal(only(A.checkLog(mk(1, 2001)), 'A:heartbeat').length, 2, 'a millisecond over is');
@@ -270,15 +270,17 @@ test('§6.4 Merkle batches: shape, proof, root, order', () => {
   const noProof = set(2, (b) => { delete b.inclusion_proof; }); assert.equal(sealed(noProof).verdict, 'pass');
   assert.ok(ids(sealed(set(2, (b) => { b.merkle_root = hash; })), 'fail').includes('B:root'), 'records of one epoch must agree');
   const allWrong = rs.map((r) => ({ ...r, batch: { ...r.batch, merkle_root: hash, inclusion_proof: undefined } })).map((r) => { const { inclusion_proof: _p, ...b } = r.batch; return { ...r, batch: b }; });
-  assert.ok(ids(sealed(allWrong), 'fail').includes('B:recompute'), 'a consistent but wrong root');
+  assert.deepEqual(only(sealed(allWrong), 'B:unproven').map((f) => f.sev), ['indeterminate'], 'a consistent but wrong root, with no proofs: not shown right, not shown wrong (the epoch may run past this log)');
   const swapped = JSON.parse(JSON.stringify(rs)); [swapped[1].batch.leaf_index, swapped[2].batch.leaf_index] = [2, 1];
-  const sw = sealed(swapped); assert.ok(ids(sw, 'fail').includes('B:path') || ids(sw, 'fail').includes('B:recompute'), 'leaf_index and path must agree');
+  const sw = sealed(swapped); assert.ok(only(sw, 'B:partial').length === 1 && ids(sw, 'fail').length === 0, 'swapped indexes with proofs that still lead to the root: the log cannot tell a swap from an epoch that runs on (marked open on the page)');
+  const swNo = JSON.parse(JSON.stringify(swapped)).map((r) => { delete r.batch.inclusion_proof; return r; }); assert.ok(only(sealed(swNo), 'B:unproven').length === 1, 'and with no proofs it is indeterminate');
+  const whole = JSON.parse(JSON.stringify(rs)); [whole[1].batch.inclusion_proof, whole[2].batch.inclusion_proof] = [whole[2].batch.inclusion_proof, whole[1].batch.inclusion_proof]; assert.ok(ids(sealed(whole), 'fail').includes('B:proof'), 'a proof that is not this leaf\'s fails');
   const part = JSON.parse(JSON.stringify(rs)); for (let i = 0; i < part.length; i++) if (i !== 1 && i !== 3) delete part[i].batch;
   const pr = sealed(part); assert.deepEqual(only(pr, 'B:partial').map((f) => f.sev), ['info']); assert.equal(pr.verdict, 'pass');
   const two = JSON.parse(JSON.stringify(rs)); for (let i = 0; i < two.length; i++) if (i % 2) { two[i].batch.epoch_id = E2; }
   assert.ok(only(sealed(two), 'B:partial').length >= 1, 'two epochs, each partly present');
   const sub = A.attachBatch(approve.records.slice(0, 3), E), rest = A.attachBatch(approve.records.slice(3), E2), mix = [...sub, ...rest];
-  assert.equal(only(sealed(mix), 'B:recompute').length + only(sealed(mix), 'B:path').length + only(sealed(mix), 'B:proof').length, 0, 'two whole epochs, each its own tree');
+  assert.equal(only(sealed(mix), 'B:unproven').length + only(sealed(mix), 'B:path').length + only(sealed(mix), 'B:proof').length, 0, 'two whole epochs, each its own tree');
   assert.equal(only(A.checkLog([...rs.slice(0, 1), { ...rs[1], batch: undefined }]), 'B:shape').length, 0);
   const noBatch = A.checkLog(approve.records, O(approve.records)); assert.equal(only(noBatch, 'B:partial').length, 0);
 });
@@ -368,7 +370,7 @@ test('the corners: where a finding points, what it says, and what it must not al
   const big = copyRun(approve).records; big[1].action_detail.v = 10n; const b = A.checkLog(big); assert.equal(only(b, 'C:chain').filter((f) => f.at === 2).length, 0); assert.equal(only(b, 'L9').length, 0, 'and the checker did not trip over it'); assert.ok(ids(b, 'fail').includes('J:jcs'));
   // the numeric words
   const num = (v) => A.checkLog(mini('L1', {}, (r) => r.append('decision', { decision_type: 'x', v })));
-  assert.match(only(num(0.5), 'N:non-integer')[0].msg, /outside the numeric profile \(non-integer\): it should be carried as a string$/); assert.match(only(num(9007199254740993), 'N:unsafe-integer')[0].msg, /\(unsafe-integer\): the hash cannot be called verified$/);
+  assert.match(only(num(0.5), 'N:non-integer')[0].msg, /outside the numeric profile \(non-integer\): it should be carried as a string, and the hash cannot be called verified$/); assert.match(only(num(9007199254740993), 'N:unsafe-integer')[0].msg, /\(unsafe-integer\): it should be carried as a string, and the hash cannot be called verified$/);
 });
 
 test('the guards: a field of the wrong kind is one finding, not a cascade', () => {

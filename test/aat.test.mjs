@@ -191,7 +191,7 @@ test('signedMaterial and signatureJobs: the bytes a signature covers leave the s
   assert.deepEqual([odd.alg, odd.kid, odd.kidOk, odd.canonical], [null, null, false, null], 'a record that cannot be serialised is a job that fails, not a throw');
   const ec = ecSigner(), er = { a: 1, sig_alg: 'ES256', signer_kid: ec.kid }, es = { ...er, signature: A.b64uEncode(ec.sign(A.signedMaterial(er))) };
   assert.deepEqual(runJobs(A.signatureJobs([es], { [ec.kid]: ec.jwk })), [{ at: 0, ok: true }]);
-  assert.deepEqual(runJobs(A.signatureJobs([{ ...es, a: 2 }], { [ec.kid]: ec.jwk })), [{ at: 0, ok: false }]);
+  assert.deepEqual(runJobs(A.signatureJobs([{ ...es, a: 2 }], { [ec.kid]: ec.jwk })), [{ at: 0, ok: false, alt: false }], 'neither hash form verifies');
 });
 
 test('idStream and clock: the same seed is the same run, and every id is a version 4 UUID', () => {
