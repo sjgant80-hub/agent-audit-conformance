@@ -70,6 +70,11 @@
   "why": "A P-256 JWK used only to test the RFC 7638 thumbprint of a key type the draft names (ES256). It protects nothing."
  },
  {
+  "path": "test/round2.test.mjs",
+  "primitive": "p-256",
+  "why": "A throwaway P-256 key made inside the test, used only to check that an ES256 signature over the other reading of the hash (a double hash) is reported INDETERMINATE and not VALID. The draft names ES256, so the checker has to verify it. The key protects nothing and is never written to disk."
+ },
+ {
   "path": "test/aat.test.mjs",
   "primitive": "rsa",
   "why": "The string 'RSA' appears only as an example of a key type the thumbprint function must refuse. No RSA key is used."
