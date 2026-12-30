@@ -305,6 +305,7 @@ details.honest .in{overflow-x:auto}
       <div class="row"><button id="rejudge" class="btn ghost" type="button">Rule on every claim again</button></div>
       <p class="out" id="rejudgeOut" aria-live="polite">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
     </div>
+    <div class="row reveal" style="justify-content:center;margin-top:18px"><button id="saveResult" class="btn primary" type="button">Save the result</button></div>
     <details class="honest reveal"><summary>What this does, and does not, claim</summary><div class="in">
       <p><b>Made-up logs only.</b> Every agent, bank, payee and amount is invented. No real log was used. A run on a real organisation's log has not been made.</p>
       <p><b>TRUE means true to the recorded inputs.</b> Re-running shows the decision follows from the recorded policy and the recorded evidence. It cannot show a tool really returned what the log says. For that you need the tool's own signed reply, or the chain head anchored where the writer cannot reach it.</p>
@@ -1991,6 +1992,7 @@ const ready = (async () => {
   S.gates = await getJSON('data/gates.json');
   render();
   $('forgeSeed').innerHTML = Object.entries(KINDS).map(([k, label]) => `<option value="${k}">${esc(label)}</option>`).join('');
+  $('saveResult').addEventListener('click', saveResult);
   $('verifySample').addEventListener('click', verifySample);
   $('loadSample').addEventListener('click', loadOwn);
   $('checkOwn').addEventListener('click', checkOwn);
@@ -2004,6 +2006,19 @@ const ready = (async () => {
   HOUSE.reveal(document); HOUSE.light(document);
 })();
 window.__build = { ready, S, render, rejudge };
+
+// save what is on the glass, as it stands: every answer, and what the visitor typed
+function saveResult() {
+  const lines = [document.title, location.href.split('#')[0], new Date().toISOString(), ''];
+  for (const g of document.querySelectorAll('.glass')) {
+    lines.push(g.innerText.trim());
+    for (const el of g.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=password]),select,textarea')) if (el.value) lines.push((el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].innerText.split('\n')[0].trim()) || el.id) + ': ' + el.value);
+    lines.push('', '---', '');
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+  a.download = 'agent-audit-conformance-result.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 </script>
 </body>
 </html>
